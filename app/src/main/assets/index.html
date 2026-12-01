@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zomdroid Server Forge — Universal Headless PZ Configurator</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & INDUSTRIAL DARK THEME (100% OFFLINE / ZERO CDN)
+       ========================================================================= */
+    :root {
+      --bg-base: #0c1015;
+      --bg-surface: #141b23;
+      --bg-elevated: #1c2632;
+      --bg-input: #0a0e13;
+      --border: #253241;
+      --border-strong: #36495e;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #9fb1c4;
+      --text-muted: #6c8096;
+
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.13);
+      --cyan-border: rgba(34, 211, 238, 0.38);
+
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.4);
+
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.4);
+
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(239, 68, 68, 0.4);
+
+      --purple: #a855f7;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--cyan);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* =========================================================================
+       PERSISTENT TOP HEADER & TAB NAVIGATION
+       ========================================================================= */
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(12, 16, 21, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .header-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hdr-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 9px;
+    }
+
+    .hdr-control label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .hdr-control input {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      width: 115px;
+      outline: none;
+      padding: 2px 0;
+    }
+
+    .build-switch {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .build-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .build-btn.active {
+      background: var(--amber);
+      color: #140d02;
+    }
+
+    /* Scrollable Top-Level Tab Bar */
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 1px;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.14s, border-color 0.14s, background 0.14s;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.07);
+    }
+
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active .tab-badge {
+      background: var(--cyan-dim);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE & CARDS
+       ========================================================================= */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-page {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-page.active { display: flex; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .card-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       BUTTONS, INPUTS, TOGGLES, SLIDERS
+       ========================================================================= */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover { background: #263444; border-color: #4a627d; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-cyan { background: var(--cyan); border-color: var(--cyan); color: #05161a; }
+    .btn-cyan:hover { background: #38e0f8; }
+
+    .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #041d14; }
+    .btn-emerald:hover { background: #18cc8f; }
+
+    .btn-amber { background: var(--amber-dim); border-color: var(--amber-border); color: var(--amber); }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.24); }
+
+    .btn-red { background: var(--red-dim); border-color: var(--red-border); color: #fca5a5; }
+    .btn-red:hover { background: rgba(239, 68, 68, 0.24); }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
+    .btn-icon { padding: 4px 7px; min-width: 30px; height: 30px; font-size: 0.8rem; }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.14s ease;
+    }
+
+    select option { background: var(--bg-surface); color: var(--text-primary); }
+    textarea, .mono { font-family: var(--font-mono); font-size: 0.8rem; }
+    textarea { resize: vertical; min-height: 95px; }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+
+    /* Setting Card (Universal Control Wrapper) */
+    .setting-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      justify-content: space-between;
+    }
+
+    .setting-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .setting-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .setting-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    /* Tactile ON/OFF Toggle Switch */
+    .toggle-box {
+      flex-direction: row;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider-track {
+      position: absolute;
+      inset: 0;
+      background: #2b3948;
+      border-radius: 999px;
+      transition: 0.18s;
+    }
+
+    .slider-track::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #f8fafc;
+      border-radius: 50%;
+      transition: 0.18s;
+    }
+
+    .switch input:checked + .slider-track { background: var(--emerald); }
+    .switch input:checked + .slider-track::before { transform: translateX(20px); }
+
+    /* Incremental Slider with +/- Step Buttons & Live Badge */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .step-btn:hover { background: #293848; border-color: var(--cyan); color: var(--cyan); }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .val-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border: 1px solid var(--cyan-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Pills & Badges */
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .pill.active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+
+    .badge {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-amber { background: var(--amber-dim); border: 1px solid var(--amber-border); color: var(--amber); }
+    .badge-red { background: var(--red-dim); border: 1px solid var(--red-border); color: #fca5a5; }
+    .badge-emerald { background: var(--emerald-dim); border: 1px solid var(--emerald-border); color: var(--emerald); }
+    .badge-cyan { background: var(--cyan-dim); border: 1px solid var(--cyan-border); color: var(--cyan); }
+
+    /* Stat Cards */
+    .stat-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; }
+    .stat-num { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 700; color: var(--text-primary); }
+
+    /* =========================================================================
+       TAB 1: MODS & MAPS LIST
+       ========================================================================= */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .dropzone:hover, .dropzone.drag-over { border-color: var(--cyan); background: var(--cyan-dim); }
+
+    .mod-list-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .mod-list { list-style: none; margin: 0; padding: 0; }
+
+    .mod-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(37, 50, 65, 0.65);
+    }
+    .mod-item:last-child { border-bottom: none; }
+    .mod-item:hover { background: rgba(255, 255, 255, 0.025); }
+    .mod-item.disabled { opacity: 0.48; }
+    .mod-item.disabled .mod-id { text-decoration: line-through; color: var(--text-muted); }
+    .mod-item.dragging { opacity: 0.35; background: var(--cyan-dim); }
+    .mod-item.drag-target { border-top: 2px solid var(--cyan); }
+
+    .drag-handle { cursor: grab; color: var(--text-muted); user-select: none; padding: 0 3px; }
+    .mod-idx { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); min-width: 34px; text-align: right; }
+    .mod-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mod-id { font-family: var(--font-mono); font-size: 0.81rem; word-break: break-all; }
+    .mod-actions { display: flex; gap: 3px; flex-shrink: 0; }
+
+    .map-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+    }
+
+    /* =========================================================================
+       TAB 2: RAM BAR & DEVICE PRESETS
+       ========================================================================= */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 8px;
+    }
+
+    .preset-btn {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .preset-btn:hover { border-color: var(--border-strong); }
+    .preset-btn.active { background: var(--cyan-dim); border-color: var(--cyan); }
+    .preset-title { font-weight: 700; font-size: 0.82rem; }
+    .preset-sub { font-size: 0.72rem; color: var(--text-secondary); }
+
+    .ram-bar {
+      width: 100%;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .ram-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.71rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: width 0.22s ease;
+    }
+
+    .seg-os { background: #64748b; color: #f8fafc; }
+    .seg-native { background: var(--purple); color: #f8fafc; }
+    .seg-jvm { background: var(--cyan); color: #05161a; }
+    .seg-free { background: var(--emerald); color: #041d14; }
+    .seg-over { background: var(--red); color: #fff; }
+
+    .ram-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+
+    .verdict {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .verdict.safe { background: var(--emerald-dim); border-color: var(--emerald-border); }
+    .verdict.tight { background: var(--amber-dim); border-color: var(--amber-border); }
+    .verdict.risk { background: var(--red-dim); border-color: var(--red-border); }
+
+    /* Code Preview */
+    .code-pre {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #dbe8f5;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 420px;
+      overflow-y: auto;
+      margin: 0;
+    }
+
+    /* Collapsible Details */
+    details.collapsible {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+    details.collapsible summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.84rem;
+      color: var(--amber);
+      user-select: none;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 1000;
+      pointer-events: none;
+    }
+    .toast {
+      background: #1a2634;
+      border: 1px solid var(--cyan-border);
+      color: var(--text-primary);
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      animation: toastIn 0.18s ease forwards;
+    }
+    .toast.warn { border-color: var(--amber-border); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 960px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .workspace { padding: 10px; }
+      .header-inner { padding: 10px 10px 0; }
+      .mod-actions .btn-tb { display: none; }
+      .toast-wrap { left: 10px; right: 10px; bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- =======================================================================
+       PERSISTENT TOP HEADER & TAB BAR
+       ======================================================================= -->
+  <div class="sticky-top">
+    <div class="header-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+          </div>
+          <div>
+            <h1>Zomdroid Server Forge</h1>
+            <p>Universal Project Zomboid Headless Server Configurator for Android</p>
+          </div>
+        </div>
+
+        <div class="header-tools">
+          <div class="hdr-control">
+            <label for="serverNameInput">Server</label>
+            <input type="text" id="serverNameInput" value="servertest" title="Base filename for .ini, _SandboxVars.lua, and _spawnregions.lua" />
+          </div>
+
+          <div class="build-switch" id="buildSwitch" role="group" aria-label="Game Build">
+            <button type="button" class="build-btn active" data-build="42">Build 42</button>
+            <button type="button" class="build-btn" data-build="41">Build 41</button>
+          </div>
+
+          <button type="button" class="btn btn-amber btn-sm" id="btnLoadDemo">Load Demo Config</button>
+          <button type="button" class="btn btn-emerald btn-sm" id="btnQuickExport">Export / Save &rarr;</button>
+        </div>
+      </div>
+
+      <nav class="tab-bar" id="mainTabBar" aria-label="Editor Pages">
+        <button type="button" class="tab-btn active" data-tab="mods">1. Mods &amp; Maps <span class="tab-badge" id="tbMods">0</span></button>
+        <button type="button" class="tab-btn" data-tab="memory">2. Memory, Players &amp; JVM <span class="tab-badge" id="tbRam">SAFE</span></button>
+        <button type="button" class="tab-btn" data-tab="ini">3. Server Config (.ini)</button>
+        <button type="button" class="tab-btn" data-tab="sandbox">4. Sandbox Options (.lua)</button>
+        <button type="button" class="tab-btn" data-tab="spawns">5. Spawn Regions (.lua)</button>
+        <button type="button" class="tab-btn" data-tab="export">6. Review &amp; Export</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MAIN WORKSPACE (6 SEPARATE TAB PAGES)
+       ======================================================================= -->
+  <main class="workspace">
+    <!-- =====================================================================
+         TAB 1: MODS & MAPS
+         ===================================================================== -->
+    <section class="tab-page active" id="page-mods">
+      <div class="grid-4">
+        <div class="stat-card"><span class="stat-lbl">Active Mods</span><span class="stat-num" id="stActiveMods" style="color:var(--emerald)">0</span></div>
+        <div class="stat-card"><span class="stat-lbl">Disabled Mods</span><span class="stat-num" id="stDisabledMods" style="color:var(--text-secondary)">0</span></div>
+        <div class="stat-card"><span class="stat-lbl">Flagged Client-Only</span><span class="stat-num" id="stClientMods" style="color:var(--amber)">0</span></div>
+        <div class="stat-card"><span class="stat-lbl">Map Folders</span><span class="stat-num" id="stMaps" style="color:var(--cyan)">1</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Import <code>mods.txt</code> or <code>default.txt</code></h2>
+            <p class="card-sub">Preserves exact load order from your existing save or preset. Handles Build 42 <code>\ModID</code> and Build 41 plain IDs.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnPasteMods">Paste Text</button>
+            <button type="button" class="btn btn-cyan btn-sm" id="btnPickModsFile">Choose File</button>
+            <input type="file" id="modsFileInput" accept=".txt,.ini,text/plain" style="display:none;" />
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="dropzone" id="modsDropzone" tabindex="0" role="button">
+            <strong>Drag &amp; drop <code>mods.txt</code> / <code>default.txt</code> here, or click to browse</strong>
+            <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:4px;">100% local in your browser &bull; Parses <code>mods { ... }</code> and <code>maps { ... }</code></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Mod Load Order Editor</h2>
+            <p class="card-sub">Drag rows or use arrows to reorder. Client-only UI, HUD, shader, audio, and font mods are automatically flagged.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-amber btn-sm" id="btnDisableClient">Disable Flagged Client Mods</button>
+            <button type="button" class="btn btn-red btn-sm" id="btnRemoveDups">Remove Duplicates (<span id="dupCountLbl">0</span>)</button>
+            <button type="button" class="btn btn-sm" id="btnEnableAllMods">Enable All</button>
+            <button type="button" class="btn btn-sm" id="btnDisableAllMods">Disable All</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid-2" style="align-items:center;">
+            <input type="text" id="modSearch" placeholder="Search mods by ID..." />
+            <div class="pill-row" id="modFilterPills">
+              <button type="button" class="pill active" data-filter="all">All</button>
+              <button type="button" class="pill" data-filter="enabled">Enabled</button>
+              <button type="button" class="pill" data-filter="disabled">Disabled</button>
+              <button type="button" class="pill" data-filter="client">Flagged Client-Only</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-items:center;">
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="addModInput" placeholder="Add Mod ID manually (e.g. CommonSense)" />
+              <button type="button" class="btn btn-cyan btn-sm" id="btnAddMod">+ Add Mod</button>
+            </div>
+            <label class="setting-box toggle-box">
+              <div>
+                <div class="setting-label">Keep B42 Leading Backslash (<code>\</code>)</div>
+                <div class="setting-desc">Required by Build 42 dedicated servers; turn OFF for Build 41.</div>
+              </div>
+              <span class="switch"><input type="checkbox" id="optKeepBackslash" checked /><span class="slider-track"></span></span>
+            </label>
+          </div>
+
+          <div class="mod-list-wrap">
+            <ul class="mod-list" id="modList"></ul>
+            <div id="modEmptyState" style="padding:28px; text-align:center; color:var(--text-muted);">
+              No mods loaded yet. Drop <code>mods.txt</code> above or click <strong>Load Demo Config</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Map Load Order</h2>
+            <p class="card-sub">Custom map folders load top-to-bottom. <code>Muldraugh, KY</code> must be last so custom map cells override base Kentucky cells.</p>
+          </div>
+          <button type="button" class="btn btn-emerald btn-sm" id="btnPinMuldraugh">Pin Muldraugh, KY Last</button>
+        </div>
+        <div class="card-body">
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="addMapInput" placeholder="Add map folder name (e.g. RavenCreek)" />
+            <button type="button" class="btn btn-cyan btn-sm" id="btnAddMap">+ Add Map</button>
+          </div>
+          <div id="mapListContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: MEMORY, PLAYERS & JVM
+         ===================================================================== -->
+    <section class="tab-page" id="page-memory">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Android Device RAM Preset</h2>
+            <p class="card-sub">Select your host device's total RAM to calculate safe JVM limits and prevent Android LMKD (Low Memory Killer) crashes.</p>
+          </div>
+          <button type="button" class="btn btn-cyan btn-sm" id="btnAutoRecommendRam">Auto-Recommend Heap</button>
+        </div>
+        <div class="card-body">
+          <div class="preset-grid" id="ramPresets">
+            <button type="button" class="preset-btn" data-ram="6"><span class="preset-title">6 GB RAM</span><span class="preset-sub">Entry Android</span></button>
+            <button type="button" class="preset-btn" data-ram="8"><span class="preset-title">8 GB RAM</span><span class="preset-sub">Mid-Range Phone</span></button>
+            <button type="button" class="preset-btn active" data-ram="12"><span class="preset-title">12 GB RAM</span><span class="preset-sub">Flagship Phone</span></button>
+            <button type="button" class="preset-btn" data-ram="16"><span class="preset-title">16 GB RAM</span><span class="preset-sub">Gaming / Handheld</span></button>
+            <button type="button" class="preset-btn" data-ram="24"><span class="preset-title">24 GB RAM</span><span class="preset-sub">High-End Device</span></button>
+            <button type="button" class="preset-btn" data-ram="custom"><span class="preset-title">Custom RAM</span><span class="preset-sub">4 GB – 32 GB Slider</span></button>
+          </div>
+
+          <div class="grid-2" id="memorySlidersGrid"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Live RAM Allocation &amp; LMKD Safety Verdict</h2>
+            <p class="card-sub">Visual breakdown of Android OS reserve, Zomdroid/Box64 overhead, JVM Heap (<code>-Xmx</code>), and free safety headroom.</p>
+          </div>
+          <button type="button" class="btn btn-cyan btn-sm" id="btnCopyJvm">Copy JVM Flags</button>
+        </div>
+        <div class="card-body">
+          <div class="ram-bar" id="ramBar"></div>
+          <div class="ram-legend" id="ramLegend"></div>
+          <div class="verdict safe" id="ramVerdict">
+            <strong id="ramVerdictTitle">Safe</strong>
+            <span id="ramVerdictDesc" style="font-size:0.82rem;"></span>
+          </div>
+
+          <div class="setting-box">
+            <div class="setting-label">Ready-to-Copy Zomdroid JVM Launch Flags</div>
+            <pre class="code-pre" id="jvmFlagsPre"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: SERVER CONFIG (.ini)
+         ===================================================================== -->
+    <section class="tab-page" id="page-ini">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Server Configuration (<code>.ini</code>)</h2>
+            <p class="card-sub">Every option has a plain-English description. Unrecognized keys from imported <code>.ini</code> files are preserved automatically.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnPasteIni">Paste .ini</button>
+            <button type="button" class="btn btn-cyan btn-sm" id="btnImportIni">Import .ini File</button>
+            <input type="file" id="iniFileInput" accept=".ini,.txt" style="display:none;" />
+          </div>
+        </div>
+        <div class="card-body" id="iniSectionsContainer"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 4: SANDBOX OPTIONS (_SandboxVars.lua)
+         ===================================================================== -->
+    <section class="tab-page" id="page-sandbox">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Sandbox Options (<code>_SandboxVars.lua</code>)</h2>
+            <p class="card-sub">Choose a quick preset or fine-tune every gameplay rule. Mod-specific sub-tables are preserved on import.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnPasteSandbox">Paste .lua</button>
+            <button type="button" class="btn btn-cyan btn-sm" id="btnImportSandbox">Import _SandboxVars.lua</button>
+            <input type="file" id="sandboxFileInput" accept=".lua,.txt" style="display:none;" />
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div class="pill-row" id="sandboxPresets">
+              <button type="button" class="btn btn-sm btn-cyan" data-preset="apocalypse">Apocalypse</button>
+              <button type="button" class="btn btn-sm" data-preset="survivor">Survivor</button>
+              <button type="button" class="btn btn-sm" data-preset="builder">Builder</button>
+              <button type="button" class="btn btn-sm btn-emerald" data-preset="coop">Co-op Chill</button>
+              <button type="button" class="btn btn-sm btn-red" data-preset="hardcore">Hardcore</button>
+            </div>
+            <div class="pill-row" id="sandboxCatPills">
+              <button type="button" class="pill active" data-cat="all">All Categories</button>
+              <button type="button" class="pill" data-cat="time">Time &amp; World</button>
+              <button type="button" class="pill" data-cat="zombies">Zombies &amp; Pop</button>
+              <button type="button" class="pill" data-cat="character">Character &amp; XP</button>
+              <button type="button" class="pill" data-cat="loot">Loot &amp; Survival</button>
+              <button type="button" class="pill" data-cat="vehicles">Vehicles &amp; Nature</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sandboxSectionsContainer" style="display:flex; flex-direction:column; gap:14px;"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Preserved Modded Sandbox Vars</h2>
+            <p class="card-sub">Extra mod tables (e.g., <code>RVInterior</code>, <code>TrueActions</code>) imported from your <code>_SandboxVars.lua</code> are kept intact here and appended on export.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <textarea id="preservedSandboxText" placeholder="-- Any unrecognized or mod-specific Lua tables from an imported _SandboxVars.lua will appear here..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 5: SPAWN REGIONS (_spawnregions.lua)
+         ===================================================================== -->
+    <section class="tab-page" id="page-spawns">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Spawn Regions (<code>_spawnregions.lua</code>)</h2>
+            <p class="card-sub">Choose which vanilla towns and custom map regions players can spawn in.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-emerald btn-sm" id="btnSyncCustomMaps">Sync Custom Maps from Tab 1</button>
+            <button type="button" class="btn btn-sm" id="btnPasteSpawns">Paste .lua</button>
+            <button type="button" class="btn btn-cyan btn-sm" id="btnImportSpawns">Import _spawnregions.lua</button>
+            <input type="file" id="spawnsFileInput" accept=".lua,.txt" style="display:none;" />
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="setting-label" style="color:var(--cyan);">Vanilla Kentucky Towns</div>
+          <div class="grid-3" id="vanillaSpawnsGrid"></div>
+
+          <div class="setting-label" style="color:var(--cyan); margin-top:6px;">Custom Spawn Regions</div>
+          <div class="grid-3" id="customSpawnsGrid"></div>
+
+          <div class="grid-3" style="align-items:end; margin-top:4px;">
+            <div class="setting-box">
+              <div class="setting-label">Custom Region Name</div>
+              <input type="text" id="newSpawnName" placeholder="e.g. Raven Creek" />
+            </div>
+            <div class="setting-box">
+              <div class="setting-label">Spawnpoints File Path</div>
+              <input type="text" id="newSpawnPath" class="mono" placeholder="media/maps/RavenCreek/spawnpoints.lua" />
+            </div>
+            <button type="button" class="btn btn-cyan" id="btnAddCustomSpawn" style="height:44px;">+ Add Custom Spawn</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Fixed Coordinate Spawn Override (Optional)</h2>
+            <p class="card-sub">Forces every new character to spawn at one exact coordinate (writes <code>SpawnPoint=x,y,z</code> into <code>.ini</code>).</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <label class="setting-box toggle-box">
+            <div>
+              <div class="setting-label">Enable Fixed SpawnPoint Override</div>
+              <div class="setting-desc">When OFF, writes <code>SpawnPoint=0,0,0</code> so players can pick from the spawn regions above.</div>
+            </div>
+            <span class="switch"><input type="checkbox" id="optFixedSpawn" /><span class="slider-track"></span></span>
+          </label>
+          <div class="grid-3" id="fixedSpawnCoords">
+            <div class="setting-box"><div class="setting-label">X Coordinate</div><input type="number" id="spawnX" value="10615" /></div>
+            <div class="setting-box"><div class="setting-label">Y Coordinate</div><input type="number" id="spawnY" value="9696" /></div>
+            <div class="setting-box"><div class="setting-label">Z Coordinate (Floor)</div><input type="number" id="spawnZ" value="0" min="0" max="7" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 6: REVIEW & EXPORT
+         ===================================================================== -->
+    <section class="tab-page" id="page-export">
+      <div class="grid-4">
+        <div class="stat-card"><span class="stat-lbl">Active Mods</span><span class="stat-num" id="exMods" style="color:var(--emerald)">0</span></div>
+        <div class="stat-card"><span class="stat-lbl">Maps</span><span class="stat-num" id="exMaps" style="color:var(--cyan)">1</span></div>
+        <div class="stat-card"><span class="stat-lbl">Target Heap (-Xmx)</span><span class="stat-num" id="exXmx" style="color:var(--amber)">4.0 GB</span></div>
+        <div class="stat-card"><span class="stat-lbl">Build / Modified</span><span class="stat-num" id="exBuild">B42</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Download &amp; Project Snapshots</h2>
+            <p class="card-sub">Download all 3 server files ready for Zomdroid, or save a JSON project snapshot to continue editing later.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-emerald" id="btnDownloadAll3">Download All 3 Config Files</button>
+            <button type="button" class="btn btn-cyan btn-sm" id="btnSaveJson">Save Project Snapshot (.json)</button>
+            <button type="button" class="btn btn-sm" id="btnLoadJson">Load Snapshot (.json)</button>
+            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="setting-box" style="border-color:var(--cyan-border);">
+            <div class="setting-label" style="color:var(--cyan);">Where to put these files in Zomdroid</div>
+            <div class="setting-desc" style="color:var(--text-secondary); font-size:0.8rem;">
+              1. Place <code id="refIni">servertest.ini</code>, <code id="refSandbox">servertest_SandboxVars.lua</code>, and <code id="refSpawns">servertest_spawnregions.lua</code> into <code>Zomboid/Server/</code> on your Android device.<br />
+              2. Copy your unzipped mod folders into <code>Zomboid/mods/</code> (leave <code>WorkshopItems=</code> blank for local folders).<br />
+              3. Paste your JVM flags from Tab 2 into Zomdroid's dedicated server launch options.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 File Preview Cards -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title mono" id="prevIniTitle">servertest.ini</h2>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm" data-copy-file="ini">Copy</button>
+            <button type="button" class="btn btn-cyan btn-sm" data-dl-file="ini">Download</button>
+          </div>
+        </div>
+        <div class="card-body"><pre class="code-pre" id="prevIniCode"></pre></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title mono" id="prevSandboxTitle">servertest_SandboxVars.lua</h2>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm" data-copy-file="sandbox">Copy</button>
+            <button type="button" class="btn btn-cyan btn-sm" data-dl-file="sandbox">Download</button>
+          </div>
+        </div>
+        <div class="card-body"><pre class="code-pre" id="prevSandboxCode"></pre></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title mono" id="prevSpawnsTitle">servertest_spawnregions.lua</h2>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm" data-copy-file="spawns">Copy</button>
+            <button type="button" class="btn btn-cyan btn-sm" data-dl-file="spawns">Download</button>
+          </div>
+        </div>
+        <div class="card-body"><pre class="code-pre" id="prevSpawnsCode"></pre></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PASTE IMPORT MODAL -->
+  <div class="modal-backdrop" id="pasteModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 class="card-title" id="pasteModalTitle">Paste File Contents</h2>
+        <button type="button" class="btn btn-sm" id="btnClosePaste">Close</button>
+      </div>
+      <div class="card-body">
+        <textarea id="pasteModalTextarea" style="min-height:220px;" placeholder="Paste raw file contents here..."></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-sm" id="btnCancelPaste">Cancel</button>
+          <button type="button" class="btn btn-cyan btn-sm" id="btnApplyPaste">Import &amp; Parse</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         CONSTANTS & SCHEMAS
+         ======================================================================= */
+      const CLIENT_KEYWORDS = [
+        "ui", "hud", "minimap", "shader", "bloom", "reshade", "sound", "music",
+        "audio", "texture", "reskin", "font", "cursor", "tooltip", "icon",
+        "camera", "zoom", "fps", "optimizer", "cleanui", "indicator", "crosshair",
+        "moodle", "menu", "wallpaper"
+      ];
+      const CLIENT_RE = new RegExp(CLIENT_KEYWORDS.join("|"), "i");
+
+      const VANILLA_SPAWNS = [
+        { id: "muldraugh", name: "Muldraugh, KY", file: "media/maps/Muldraugh, KY/spawnpoints.lua", enabled: true },
+        { id: "riverside", name: "Riverside, KY", file: "media/maps/Riverside, KY/spawnpoints.lua", enabled: true },
+        { id: "rosewood", name: "Rosewood, KY", file: "media/maps/Rosewood, KY/spawnpoints.lua", enabled: true },
+        { id: "westpoint", name: "West Point, KY", file: "media/maps/West Point, KY/spawnpoints.lua", enabled: true },
+        { id: "echocreek", name: "Echo Creek, KY", file: "media/maps/Echo Creek, KY/spawnpoints.lua", enabled: true, b42: true },
+        { id: "brandenburg", name: "Brandenburg, KY", file: "media/maps/Brandenburg, KY/spawnpoints.lua", enabled: false, b42: true },
+        { id: "irvington", name: "Irvington, KY", file: "media/maps/Irvington, KY/spawnpoints.lua", enabled: false, b42: true }
+      ];
+
+      const LOOT_OPTS = [
+        [1, "Insanely Rare"], [2, "Extremely Rare"], [3, "Rare"],
+        [4, "Normal"], [5, "Common"], [6, "Abundant"]
+      ];
+
+      // Declarative Schema for Tab 3 (.ini)
+      const INI_SCHEMA = [
+        {
+          title: "Identity & Access",
+          fields: [
+            { k: "PublicName", type: "text", label: "Public Server Name", desc: "Name displayed in the server browser and join screen." },
+            { k: "PublicDescription", type: "text", label: "Public Description", desc: "Short description shown under your server name." },
+            { k: "Password", type: "text", label: "Server Password", desc: "Password required to join. Leave blank for no password." },
+            { k: "MaxPlayers", type: "slider", min: 1, max: 32, step: 1, unit: " players", label: "Max Players", desc: "Maximum concurrent players (synced with Tab 2)." },
+            { k: "ResetID", type: "resetid", label: "Reset ID", desc: "Unique world ID. Change this if you wipe the server world." },
+            { k: "Public", type: "toggle", label: "Public Server", desc: "List server on the public server browser." },
+            { k: "Open", type: "toggle", label: "Open Access", desc: "Allow anyone with the password to join without a whitelist." }
+          ]
+        },
+        {
+          title: "Networking & Ports",
+          fields: [
+            { k: "DefaultPort", type: "number", label: "Default Port (UDP)", desc: "Primary connection port (default: 16261)." },
+            { k: "UDPPort", type: "number", label: "Direct UDP Port", desc: "Secondary direct-connect UDP port (default: 16262)." },
+            { k: "PingLimit", type: "slider", min: 100, max: 1000, step: 50, unit: " ms", label: "Ping Limit", desc: "Auto-kick players above this latency. 400ms+ is safer on mobile/Wi-Fi." },
+            { k: "DoLuaChecksum", type: "toggle", label: "DoLuaChecksum", desc: "Kick clients with mismatched Lua files. Turn OFF if modded Android/PC clients differ slightly." },
+            { k: "UPnP", type: "toggle", label: "UPnP Port Forwarding", desc: "Attempt automatic router port forwarding on startup." }
+          ]
+        },
+        {
+          title: "Gameplay & Rules",
+          fields: [
+            { k: "PauseEmpty", type: "toggle", label: "Pause When Empty", desc: "Pauses game time & saves battery/CPU when 0 players are online." },
+            { k: "PVP", type: "toggle", label: "PVP Enabled", desc: "Allow players to harm each other." },
+            { k: "SafetySystem", type: "toggle", label: "PVP Safety System", desc: "Allows players to toggle their personal PVP safety flag." },
+            { k: "SleepAllowed", type: "toggle", label: "Sleep Allowed", desc: "Allow players to sleep in beds to pass the night." },
+            { k: "SleepNeeded", type: "toggle", label: "Sleep Needed", desc: "Players grow tired and must sleep." },
+            { k: "PlayerSafehouse", type: "toggle", label: "Player Safehouses", desc: "Allow players to claim residential buildings as safehouses." },
+            { k: "AdminSafehouse", type: "toggle", label: "Admin-Only Safehouses", desc: "Only admins can assign safehouses." },
+            { k: "SafehouseAllowTrepass", type: "toggle", label: "Safehouse Trespass", desc: "Allow non-members to enter claimed safehouses." },
+            { k: "SafehouseAllowLoot", type: "toggle", label: "Safehouse Looting", desc: "Allow non-members to loot containers inside safehouses." },
+            { k: "SafehouseAllowRespawn", type: "toggle", label: "Safehouse Respawn", desc: "Allow members to respawn inside their safehouse after death." },
+            { k: "HoursForLootRespawn", type: "slider", min: 0, max: 720, step: 24, unit: " hrs", label: "Hours For Loot Respawn", desc: "In-game hours before unseen containers respawn loot (0 = disabled)." },
+            { k: "MaxItemsForLootRespawn", type: "slider", min: 1, max: 20, step: 1, unit: " items", label: "Max Items For Loot Respawn", desc: "Containers with this many or more items won't respawn new loot." },
+            { k: "ConstructionPreventsLootRespawn", type: "toggle", label: "Construction Blocks Loot", desc: "Prevents loot from respawning inside player-built bases." }
+          ]
+        },
+        {
+          title: "World & Backups",
+          fields: [
+            { k: "BackupsCount", type: "slider", min: 0, max: 20, step: 1, unit: " zips", label: "Backups Count", desc: "Maximum number of rotating backup archives to keep." },
+            { k: "BackupsPeriod", type: "slider", min: 0, max: 240, step: 15, unit: " min", label: "Backups Period", desc: "Minutes between scheduled world backups (0 = disabled)." },
+            { k: "BackupsOnStart", type: "toggle", label: "Backup On Start", desc: "Create a backup zip every time the server starts." },
+            { k: "BackupsOnVersionChange", type: "toggle", label: "Backup On Version Change", desc: "Automatically back up the world when PZ updates." },
+            { k: "SaveWorldEveryMinutes", type: "slider", min: 0, max: 60, step: 5, unit: " min", label: "Save World Interval", desc: "How often loaded chunks are saved to disk." },
+            { k: "AutoCreateUserInWhiteList", type: "toggle", label: "Auto-Create Whitelist User", desc: "Automatically register new players when they connect." }
+          ]
+        }
+      ];
+
+      // Declarative Schema for Tab 4 (_SandboxVars.lua)
+      const SANDBOX_SCHEMA = [
+        {
+          cat: "time", title: "Time & World",
+          fields: [
+            { k: "DayLength", type: "select", label: "Day Length", desc: "Real-world duration of one in-game day.", opts: [[1,"15 Minutes"],[2,"30 Minutes"],[3,"1 Hour (Default)"],[4,"1.5 Hours"],[5,"2 Hours"],[6,"3 Hours"],[7,"4 Hours"],[12,"Real-Time"]] },
+            { k: "StartMonth", type: "select", label: "Start Month", desc: "In-game month when the world begins.", opts: [[1,"January"],[2,"February"],[3,"March"],[4,"April"],[5,"May"],[6,"June"],[7,"July (Default)"],[8,"August"],[9,"September"],[10,"October"],[11,"November"],[12,"December"]] },
+            { k: "StartDay", type: "slider", min: 1, max: 31, step: 1, label: "Start Day", desc: "Day of the month when the apocalypse begins." },
+            { k: "StartTime", type: "select", label: "Start Time", desc: "Time of day for Day 1.", opts: [[1,"7 AM"],[2,"9 AM (Default)"],[3,"12 PM"],[4,"2 PM"],[5,"5 PM"],[6,"9 PM"],[7,"12 AM"]] },
+            { k: "WaterShutModifier", type: "slider", min: -1, max: 365, step: 1, unit: " days", label: "Water Shutoff Day", desc: "Exact day water shuts off (-1 = disabled, 14 = default)." },
+            { k: "ElecShutModifier", type: "slider", min: -1, max: 365, step: 1, unit: " days", label: "Electricity Shutoff Day", desc: "Exact day power grid shuts off (-1 = disabled, 14 = default)." },
+            { k: "GeneratorFuelConsumption", type: "slider", min: 0.1, max: 3.0, step: 0.1, unit: "x", label: "Generator Fuel Use", desc: "Multiplier for how fast generators burn gasoline." },
+            { k: "GeneratorSpawning", type: "select", label: "Generator Spawning", desc: "How frequently generators spawn in garages/sheds.", opts: [[1,"Extremely Rare"],[2,"Rare"],[3,"Sometimes (Default)"],[4,"Often"],[5,"Very Often"]] }
+          ]
+        },
+        {
+          cat: "zombies", title: "Zombies & Population",
+          fields: [
+            { k: "PopulationMultiplier", sub: "ZombieConfig", type: "slider", min: 0.0, max: 4.0, step: 0.1, unit: "x", label: "Population Multiplier", desc: "Overall zombie density across the entire map." },
+            { k: "PopulationStartMultiplier", sub: "ZombieConfig", type: "slider", min: 0.0, max: 4.0, step: 0.1, unit: "x", label: "Start Multiplier", desc: "Zombie population multiplier on Day 1." },
+            { k: "PopulationPeakMultiplier", sub: "ZombieConfig", type: "slider", min: 0.0, max: 4.0, step: 0.1, unit: "x", label: "Peak Multiplier", desc: "Zombie population multiplier on the Peak Day." },
+            { k: "PopulationPeakDay", sub: "ZombieConfig", type: "slider", min: 1, max: 365, step: 1, unit: " days", label: "Population Peak Day", desc: "In-game day when zombie count reaches maximum." },
+            { k: "RespawnHours", sub: "ZombieConfig", type: "slider", min: 0, max: 720, step: 12, unit: " hrs", label: "Respawn Hours (0 = Off)", desc: "Hours before zombies respawn in unseen cells. Set to 0 to disable respawn." },
+            { k: "RespawnUnseenHours", sub: "ZombieConfig", type: "slider", min: 0, max: 168, step: 4, unit: " hrs", label: "Respawn Unseen Hours", desc: "Hours a chunk must be unvisited before zombies can respawn." },
+            { k: "RespawnMultiplier", sub: "ZombieConfig", type: "slider", min: 0.0, max: 1.0, step: 0.05, unit: "x", label: "Respawn Multiplier", desc: "Fraction of cell's desired population that respawns each cycle." },
+            { k: "Speed", sub: "ZombieLore", type: "select", label: "Zombie Speed", desc: "Movement speed of zombies.", opts: [[1,"Sprinters"],[2,"Fast Shamblers (Default)"],[3,"Shamblers"],[4,"Random (Mixed)"]] },
+            { k: "Strength", sub: "ZombieLore", type: "select", label: "Zombie Strength", desc: "Damage zombies inflict per attack.", opts: [[1,"Superhuman"],[2,"Normal (Default)"],[3,"Weak"],[4,"Random"]] },
+            { k: "Toughness", sub: "ZombieLore", type: "select", label: "Zombie Toughness", desc: "How hard zombies are to kill.", opts: [[1,"Tough"],[2,"Normal (Default)"],[3,"Fragile"],[4,"Random"]] },
+            { k: "Transmission", sub: "ZombieLore", type: "select", label: "Knox Transmission", desc: "How the zombie virus spreads to players.", opts: [[1,"Blood + Saliva (Default)"],[2,"Saliva Only (Bites)"],[3,"Everyone's Infected"],[4,"None"]] },
+            { k: "Cognition", sub: "ZombieLore", type: "select", label: "Zombie Cognition", desc: "Ability to navigate obstacles and open doors.", opts: [[1,"Navigate + Use Doors"],[2,"Navigate"],[3,"Basic Navigation (Default)"],[4,"Random"]] },
+            { k: "Memory", sub: "ZombieLore", type: "select", label: "Zombie Memory", desc: "How long zombies remember chasing a player.", opts: [[1,"Long"],[2,"Normal (Default)"],[3,"Short"],[4,"None"]] },
+            { k: "Sight", sub: "ZombieLore", type: "select", label: "Zombie Sight", desc: "Vision radius of zombies.", opts: [[1,"Eagle"],[2,"Normal (Default)"],[3,"Poor"]] },
+            { k: "Hearing", sub: "ZombieLore", type: "select", label: "Zombie Hearing", desc: "Hearing radius of zombies.", opts: [[1,"Pinpoint"],[2,"Normal (Default)"],[3,"Poor"]] },
+            { k: "MultiHitZombies", type: "toggle", label: "Weapon Multi-Hit", desc: "Allow melee weapons to strike multiple zombies in one swing." }
+          ]
+        },
+        {
+          cat: "character", title: "Character & Progression",
+          fields: [
+            { k: "XpMultiplier", type: "slider", min: 0.5, max: 10.0, step: 0.5, unit: "x", label: "XP Multiplier", desc: "Global skill XP gain (auto-formats for B42 MultiplierConfig or B41 XpMultiplier)." },
+            { k: "XpMultiplierAffectsPassive", type: "toggle", label: "XP Affects Fitness/Strength", desc: "Apply the XP multiplier to passive Fitness & Strength skills." },
+            { k: "StarterKit", type: "toggle", label: "Starter Kit", desc: "Spawn with a school bag, baseball bat, hammer, and water bottle." },
+            { k: "CharacterFreePoints", type: "slider", min: 0, max: 100, step: 1, unit: " pts", label: "Free Trait Points", desc: "Extra points granted during character creation." },
+            { k: "StatsDecrease", type: "select", label: "Stats Decrease Speed", desc: "How quickly hunger, thirst, and fatigue increase.", opts: [[1,"Very Fast"],[2,"Fast"],[3,"Normal (Default)"],[4,"Slow"],[5,"Very Slow"]] },
+            { k: "Nutrition", type: "toggle", label: "Nutrition System", desc: "Track calories, weight gain, and weight loss." },
+            { k: "InjurySeverity", type: "select", label: "Injury Severity", desc: "Impact of wounds and healing time.", opts: [[1,"Low"],[2,"Normal (Default)"],[3,"High"]] },
+            { k: "BoneFracture", type: "toggle", label: "Bone Fractures", desc: "Enable broken bones from falls or car crashes." },
+            { k: "EnablePoisoning", type: "select", label: "Food Poisoning", desc: "Allow bleach/rotten food poisoning.", opts: [[1,"True (Default)"],[2,"False"],[3,"Only Bleach Disabled"]] },
+            { k: "MinutesPerPage", type: "slider", min: 0.1, max: 3.0, step: 0.1, unit: " min", label: "Minutes Per Page", desc: "Reading speed for skill books (lower = faster reading)." }
+          ]
+        },
+        {
+          cat: "loot", title: "Loot & Survival",
+          fields: [
+            { k: "FoodLoot", type: "select", label: "Fresh Food Loot", desc: "Rarity of perishable food.", opts: LOOT_OPTS },
+            { k: "CannedFoodLoot", type: "select", label: "Canned Food Loot", desc: "Rarity of non-perishable food.", opts: LOOT_OPTS },
+            { k: "LiteratureLoot", type: "select", label: "Literature Loot", desc: "Rarity of skill books and magazines.", opts: LOOT_OPTS },
+            { k: "SurvivalGearsLoot", type: "select", label: "Survival Gears Loot", desc: "Rarity of seeds, saws, nails, and camping gear.", opts: LOOT_OPTS },
+            { k: "MedicalLoot", type: "select", label: "Medical Loot", desc: "Rarity of bandages, meds, and first aid kits.", opts: LOOT_OPTS },
+            { k: "WeaponLoot", type: "select", label: "Melee Weapon Loot", desc: "Rarity of axes, bats, and knives.", opts: LOOT_OPTS },
+            { k: "RangedWeaponLoot", type: "select", label: "Ranged Weapon Loot", desc: "Rarity of firearms.", opts: LOOT_OPTS },
+            { k: "AmmoLoot", type: "select", label: "Ammo Loot", desc: "Rarity of ammunition boxes and magazines.", opts: LOOT_OPTS },
+            { k: "MechanicsLoot", type: "select", label: "Mechanics Loot", desc: "Rarity of car parts and mechanic tools.", opts: LOOT_OPTS },
+            { k: "OtherLoot", type: "select", label: "Other Loot", desc: "Rarity of miscellaneous items.", opts: LOOT_OPTS },
+            { k: "DarknessDuringNight", type: "select", label: "Night Darkness", desc: "How dark nights get without lights.", opts: [[1,"Pitch Black"],[2,"Dark"],[3,"Normal (Default)"],[4,"Bright"]] },
+            { k: "Helicopter", type: "select", label: "Helicopter Event", desc: "How often the chopper flies overhead.", opts: [[1,"Never"],[2,"Once (Default)"],[3,"Sometimes"],[4,"Often"]] },
+            { k: "MetaEvent", type: "select", label: "Meta Events", desc: "Distant gunshots and screams that move hordes.", opts: [[1,"Never"],[2,"Sometimes (Default)"],[3,"Often"]] },
+            { k: "SleepingEvent", type: "select", label: "Sleeping Events", desc: "Chance of night-time zombie ambushes while sleeping.", opts: [[1,"Never (Default)"],[2,"Sometimes"],[3,"Often"]] }
+          ]
+        },
+        {
+          cat: "vehicles", title: "Vehicles & Nature",
+          fields: [
+            { k: "EnableVehicles", type: "toggle", label: "Enable Vehicles", desc: "Spawn drivable cars across the map." },
+            { k: "CarSpawnRate", type: "select", label: "Car Spawn Rate", desc: "Frequency of spawned vehicles.", opts: [[1,"None"],[2,"Very Low"],[3,"Low (Default)"],[4,"Normal"],[5,"High"]] },
+            { k: "InitialGas", type: "select", label: "Initial Gas", desc: "Fuel level inside newly discovered cars.", opts: [[1,"Very Low"],[2,"Low (Default)"],[3,"Normal"],[4,"High"],[5,"Very High"],[6,"Full"]] },
+            { k: "CarGasConsumption", type: "slider", min: 0.1, max: 3.0, step: 0.1, unit: "x", label: "Gas Consumption", desc: "Multiplier for vehicle fuel usage." },
+            { k: "LockedCar", type: "select", label: "Locked Car Frequency", desc: "Chance a discovered vehicle is locked.", opts: [[1,"Never"],[2,"Extremely Rare"],[3,"Rare"],[4,"Sometimes (Default)"],[5,"Often"],[6,"Very Often"]] },
+            { k: "CarGeneralCondition", type: "select", label: "Car Condition", desc: "Overall mechanical health of spawned cars.", opts: [[1,"Very Low"],[2,"Low (Default)"],[3,"Normal"],[4,"High"],[5,"Very High"]] },
+            { k: "CarDamageOnImpact", type: "select", label: "Collision Damage", desc: "Damage cars take when hitting zombies or trees.", opts: [[1,"Very Low"],[2,"Low"],[3,"Normal (Default)"],[4,"High"],[5,"Very High"]] },
+            { k: "DamageToPlayerFromHitByACar", type: "select", label: "Car-to-Player Damage", desc: "Damage a player takes if hit by a vehicle.", opts: [[1,"None"],[2,"Low"],[3,"Normal (Default)"],[4,"High"],[5,"Very High"]] },
+            { k: "TrafficJam", type: "toggle", label: "Traffic Jams", desc: "Spawn congested road wrecks on highways." },
+            { k: "Farming", type: "select", label: "Farming Speed", desc: "How fast planted crops grow.", opts: [[1,"Very Fast"],[2,"Fast"],[3,"Normal (Default)"],[4,"Slow"],[5,"Very Slow"]] },
+            { k: "NatureAbundance", type: "select", label: "Nature Abundance", desc: "Foraging and fishing yield.", opts: [[1,"Very Poor"],[2,"Poor"],[3,"Normal (Default)"],[4,"Abundant"],[5,"Very Abundant"]] },
+            { k: "Temperature", type: "select", label: "Temperature", desc: "Global climate temperature.", opts: [[1,"Very Cold"],[2,"Cold"],[3,"Normal (Default)"],[4,"Hot"],[5,"Very Hot"]] },
+            { k: "Rain", type: "select", label: "Rain Frequency", desc: "How often it rains.", opts: [[1,"Very Dry"],[2,"Dry"],[3,"Normal (Default)"],[4,"Rainy"],[5,"Very Rainy"]] },
+            { k: "ErosionSpeed", type: "select", label: "Erosion Speed", desc: "How fast vines, trees, and cracks overtake the world.", opts: [[1,"Very Fast (20 Days)"],[2,"Fast (50 Days)"],[3,"Normal (100 Days)"],[4,"Slow (200 Days)"],[5,"Very Slow (500 Days)"]] }
+          ]
+        }
+      ];
+
+      /* =======================================================================
+         CENTRALIZED APPLICATION STATE
+         ======================================================================= */
+      let uidSeq = 1;
+      let draggedUid = null;
+      let activePasteTarget = null;
+
+      function createDefaultState() {
+        return {
+          serverName: "servertest",
+          build: "42",
+          mods: [], // { uid, cleanId, enabled }
+          maps: ["Muldraugh, KY"],
+          keepBackslash: true,
+          modFilter: "all",
+          modSearch: "",
+
+          // Memory / JVM
+          mem: {
+            deviceRam: 12,
+            manualModOverride: false,
+            plannedMods: 0,
+            xmxGb: 4.0,
+            xmsGb: 2.0,
+            complexity: "medium", // low | medium | high
+            netTweaks: true
+          },
+
+          // INI settings
+          ini: {
+            PublicName: "Zomdroid Headless Server",
+            PublicDescription: "Hosted on Android via Zomdroid",
+            Public: false,
+            Open: true,
+            Password: "",
+            MaxPlayers: 4,
+            ResetID: Math.floor(100000000 + Math.random() * 899999999),
+            DefaultPort: 16261,
+            UDPPort: 16262,
+            PingLimit: 400,
+            DoLuaChecksum: false,
+            UPnP: true,
+            PauseEmpty: true,
+            PVP: false,
+            SafetySystem: true,
+            SleepAllowed: true,
+            SleepNeeded: false,
+            PlayerSafehouse: true,
+            AdminSafehouse: false,
+            SafehouseAllowTrepass: false,
+            SafehouseAllowLoot: false,
+            SafehouseAllowRespawn: true,
+            HoursForLootRespawn: 0,
+            MaxItemsForLootRespawn: 4,
+            ConstructionPreventsLootRespawn: true,
+            BackupsCount: 5,
+            BackupsPeriod: 60,
+            BackupsOnStart: true,
+            BackupsOnVersionChange: true,
+            SaveWorldEveryMinutes: 15,
+            AutoCreateUserInWhiteList: true
+          },
+          preservedIni: {},
+
+          // Sandbox settings
+          sandbox: {
+            DayLength: 3, StartMonth: 7, StartDay: 9, StartTime: 2,
+            WaterShutModifier: 14, ElecShutModifier: 14, GeneratorFuelConsumption: 1.0, GeneratorSpawning: 3,
+            MultiHitZombies: false, XpMultiplier: 1.0, XpMultiplierAffectsPassive: false,
+            StarterKit: false, CharacterFreePoints: 0, StatsDecrease: 3, Nutrition: true,
+            InjurySeverity: 2, BoneFracture: true, EnablePoisoning: 1, MinutesPerPage: 1.0,
+            FoodLoot: 3, CannedFoodLoot: 3, LiteratureLoot: 3, SurvivalGearsLoot: 3,
+            MedicalLoot: 3, WeaponLoot: 3, RangedWeaponLoot: 3, AmmoLoot: 3,
+            MechanicsLoot: 3, OtherLoot: 3, DarknessDuringNight: 3, Helicopter: 2,
+            MetaEvent: 2, SleepingEvent: 1, EnableVehicles: true, CarSpawnRate: 3,
+            InitialGas: 2, CarGasConsumption: 1.0, LockedCar: 4, CarGeneralCondition: 2,
+            CarDamageOnImpact: 3, DamageToPlayerFromHitByACar: 3, TrafficJam: true,
+            Farming: 3, NatureAbundance: 3, Temperature: 3, Rain: 3, ErosionSpeed: 3,
+            ZombieLore: { Speed: 2, Strength: 2, Toughness: 2, Transmission: 1, Cognition: 3, Memory: 2, Sight: 2, Hearing: 2 },
+            ZombieConfig: { PopulationMultiplier: 1.0, PopulationStartMultiplier: 1.0, PopulationPeakMultiplier: 1.5, PopulationPeakDay: 28, RespawnHours: 72, RespawnUnseenHours: 16, RespawnMultiplier: 0.1 }
+          },
+          preservedSandbox: "",
+          sandboxCat: "all",
+
+          // Spawns
+          vanillaSpawns: VANILLA_SPAWNS.map((s) => ({ ...s })),
+          customSpawns: [], // { name, file, enabled }
+          fixedSpawn: { enabled: false, x: 10615, y: 9696, z: 0 }
+        };
+      }
+
+      let state = createDefaultState();
+
+      /* =======================================================================
+         UTILITIES
+         ======================================================================= */
+      const $ = (id) => document.getElementById(id);
+      const nextUid = () => "m_" + (uidSeq++);
+
+      function cleanModId(raw) {
+        if (!raw) return "";
+        return raw.trim().replace(/,+$/, "").replace(/^["']|["']$/g, "").replace(/^\\+/, "").trim();
+      }
+      function formatModId(id) { return state.keepBackslash ? "\\" + id : id; }
+      function isClientOnly(id) { return CLIENT_RE.test(id); }
+
+      function showToast(msg, warn = false) {
+        const el = document.createElement("div");
+        el.className = "toast" + (warn ? " warn" : "");
+        el.textContent = msg;
+        $("toastWrap").appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.2s";
+          setTimeout(() => el.remove(), 220);
+        }, 2500);
+      }
+
+      function copyText(text, label) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(`Copied ${label} to clipboard!`);
+        } catch (e) {
+          showToast("Copy failed.", true);
+        }
+      }
+
+      function downloadFile(filename, content) {
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+        document.querySelectorAll(".tab-page").forEach((p) => p.classList.toggle("active", p.id === "page-" + tabId));
+        if (tabId === "memory") renderMemoryTab();
+        if (tabId === "ini") renderIniTab();
+        if (tabId === "export") renderExportTab();
+      }
+
+      /* =======================================================================
+         REUSABLE CONTROL FACTORY (TOGGLES, SLIDERS WITH +/-, DROPDOWNS)
+         ======================================================================= */
+      function buildControlEl(cfg, getVal, setVal) {
+        const box = document.createElement(cfg.type === "toggle" ? "label" : "div");
+        box.className = "setting-box" + (cfg.type === "toggle" ? " toggle-box" : "");
+
+        if (cfg.type === "toggle") {
+          box.innerHTML = `
+            <div>
+              <div class="setting-label">${cfg.label}</div>
+              <div class="setting-desc">${cfg.desc}</div>
+            </div>
+            <span class="switch"><input type="checkbox" ${getVal() ? "checked" : ""} /><span class="slider-track"></span></span>
+          `;
+          box.querySelector("input").addEventListener("change", (e) => {
+            setVal(e.target.checked);
+            refreshCrossTab();
+          });
+          return box;
+        }
+
+        if (cfg.type === "slider") {
+          const val = Number(getVal());
+          const decimals = String(cfg.step).includes(".") ? String(cfg.step).split(".")[1].length : 0;
+          const fmt = (v) => Number(v).toFixed(decimals) + (cfg.unit || "");
+          box.innerHTML = `
+            <div class="setting-top">
+              <div>
+                <div class="setting-label">${cfg.label}</div>
+                <div class="setting-desc">${cfg.desc}</div>
+              </div>
+              <span class="val-badge">${fmt(val)}</span>
+            </div>
+            <div class="slider-row">
+              <button type="button" class="step-btn" data-d="-1" aria-label="Decrease">&minus;</button>
+              <input type="range" min="${cfg.min}" max="${cfg.max}" step="${cfg.step}" value="${val}" />
+              <button type="button" class="step-btn" data-d="1" aria-label="Increase">+</button>
+            </div>
+          `;
+          const range = box.querySelector('input[type="range"]');
+          const badge = box.querySelector(".val-badge");
+          const apply = (nv) => {
+            const clamped = Math.min(cfg.max, Math.max(cfg.min, Number(nv)));
+            const rounded = Number(clamped.toFixed(decimals));
+            range.value = rounded;
+            badge.textContent = fmt(rounded);
+            setVal(rounded);
+            refreshCrossTab();
+          };
+          range.addEventListener("input", (e) => apply(e.target.value));
+          box.querySelectorAll(".step-btn").forEach((btn) => {
+            btn.addEventListener("click", () => apply(Number(range.value) + Number(btn.dataset.d) * cfg.step));
+          });
+          return box;
+        }
+
+        if (cfg.type === "select") {
+          const cur = String(getVal());
+          const optsHtml = cfg.opts.map(([v, t]) => `<option value="${v}" ${String(v) === cur ? "selected" : ""}>${t}</option>`).join("");
+          box.innerHTML = `
+            <div>
+              <div class="setting-label">${cfg.label}</div>
+              <div class="setting-desc">${cfg.desc}</div>
+            </div>
+            <select>${optsHtml}</select>
+          `;
+          box.querySelector("select").addEventListener("change", (e) => {
+            const v = isNaN(Number(e.target.value)) ? e.target.value : Number(e.target.value);
+            setVal(v);
+            refreshCrossTab();
+          });
+          return box;
+        }
+
+        if (cfg.type === "resetid") {
+          box.innerHTML = `
+            <div>
+              <div class="setting-label">${cfg.label}</div>
+              <div class="setting-desc">${cfg.desc}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <input type="number" class="mono" value="${getVal()}" />
+              <button type="button" class="btn btn-sm">Randomize</button>
+            </div>
+          `;
+          const inp = box.querySelector("input");
+          inp.addEventListener("input", (e) => { setVal(Number(e.target.value) || 0); refreshCrossTab(); });
+          box.querySelector("button").addEventListener("click", () => {
+            const rnd = Math.floor(100000000 + Math.random() * 899999999);
+            inp.value = rnd;
+            setVal(rnd);
+            refreshCrossTab();
+          });
+          return box;
+        }
+
+        // text or number
+        box.innerHTML = `
+          <div>
+            <div class="setting-label">${cfg.label}</div>
+            <div class="setting-desc">${cfg.desc}</div>
+          </div>
+          <input type="${cfg.type}" value="${String(getVal()).replace(/"/g, "&quot;")}" />
+        `;
+        box.querySelector("input").addEventListener("input", (e) => {
+          setVal(cfg.type === "number" ? Number(e.target.value) : e.target.value);
+          refreshCrossTab();
+        });
+        return box;
+      }
+
+      /* =======================================================================
+         TAB 1: MODS & MAPS
+         ======================================================================= */
+      function parseModsText(raw) {
+        const mods = [];
+        const maps = [];
+        const text = raw || "";
+
+        const modsBlock = text.match(/mods\s*\{([\s\S]*?)\}/i);
+        const src = modsBlock ? modsBlock[1] : text;
+        const modRe = /^\s*mod\s*=\s*([^,\r\n]+)/gim;
+        let m;
+        while ((m = modRe.exec(src)) !== null) {
+          const id = cleanModId(m[1]);
+          if (id) mods.push({ uid: nextUid(), cleanId: id, enabled: true });
+        }
+        if (mods.length === 0) {
+          const iniM = text.match(/^\s*Mods\s*=\s*(.+)$/im);
+          if (iniM) {
+            iniM[1].split(";").forEach((p) => {
+              const id = cleanModId(p);
+              if (id) mods.push({ uid: nextUid(), cleanId: id, enabled: true });
+            });
+          }
+        }
+
+        const mapsBlock = text.match(/maps\s*\{([\s\S]*?)\}/i);
+        if (mapsBlock) {
+          const mapRe = /^\s*map\s*=\s*([^,\r\n]+)/gim;
+          while ((m = mapRe.exec(mapsBlock[1])) !== null) {
+            const mp = m[1].trim().replace(/,+$/, "").replace(/^["']|["']$/g, "").trim();
+            if (mp && !maps.includes(mp)) maps.push(mp);
+          }
+        } else {
+          const iniMap = text.match(/^\s*Map\s*=\s*(.+)$/im);
+          if (iniMap) {
+            iniMap[1].split(";").forEach((p) => {
+              const mp = p.trim();
+              if (mp && !maps.includes(mp)) maps.push(mp);
+            });
+          }
+        }
+        if (maps.length === 0) maps.push("Muldraugh, KY");
+
+        state.mods = mods;
+        state.maps = maps;
+        renderModsTab();
+        refreshCrossTab();
+        showToast(`Imported ${mods.length} mod(s) and ${maps.length} map(s).`);
+      }
+
+      function getDupCounts() {
+        const map = new Map();
+        state.mods.forEach((m) => {
+          const k = m.cleanId.toLowerCase();
+          map.set(k, (map.get(k) || 0) + 1);
+        });
+        return map;
+      }
+
+      function renderModsTab() {
+        const dups = getDupCounts();
+        let active = 0, client = 0, extraDups = 0;
+        state.mods.forEach((m) => {
+          if (m.enabled) active++;
+          if (isClientOnly(m.cleanId)) client++;
+        });
+        dups.forEach((c) => { if (c > 1) extraDups += (c - 1); });
+
+        $("stActiveMods").textContent = active;
+        $("stDisabledMods").textContent = state.mods.length - active;
+        $("stClientMods").textContent = client;
+        $("stMaps").textContent = state.maps.length;
+        $("tbMods").textContent = active;
+        $("dupCountLbl").textContent = extraDups;
+        $("optKeepBackslash").checked = state.keepBackslash;
+
+        const q = state.modSearch.trim().toLowerCase();
+        const frag = document.createDocumentFragment();
+        let shown = 0;
+
+        state.mods.forEach((mod, idx) => {
+          const isCl = isClientOnly(mod.cleanId);
+          const isDup = (dups.get(mod.cleanId.toLowerCase()) || 0) > 1;
+          if (state.modFilter === "enabled" && !mod.enabled) return;
+          if (state.modFilter === "disabled" && mod.enabled) return;
+          if (state.modFilter === "client" && !isCl) return;
+          if (q && !mod.cleanId.toLowerCase().includes(q)) return;
+
+          shown++;
+          const li = document.createElement("li");
+          li.className = "mod-item" + (mod.enabled ? "" : " disabled");
+          li.draggable = true;
+          li.dataset.uid = mod.uid;
+          li.innerHTML = `
+            <span class="drag-handle" title="Drag to reorder">&#8942;&#8942;</span>
+            <span class="mod-idx">#${idx + 1}</span>
+            <label class="switch" style="transform:scale(0.82); margin:0;"><input type="checkbox" class="mod-chk" ${mod.enabled ? "checked" : ""} /><span class="slider-track"></span></label>
+            <div class="mod-info">
+              <span class="mod-id"></span>
+              ${isCl ? '<span class="badge badge-amber">Client-Only?</span>' : ""}
+              ${isDup ? '<span class="badge badge-red">Duplicate</span>' : ""}
+            </div>
+            <div class="mod-actions">
+              <button type="button" class="btn btn-icon btn-tb" data-act="top" title="Move to Top">&#8607;</button>
+              <button type="button" class="btn btn-icon" data-act="up" title="Move Up">&#8593;</button>
+              <button type="button" class="btn btn-icon" data-act="down" title="Move Down">&#8595;</button>
+              <button type="button" class="btn btn-icon btn-tb" data-act="bottom" title="Move to Bottom">&#8609;</button>
+              <button type="button" class="btn btn-icon btn-red" data-act="del" title="Delete">&times;</button>
+            </div>
+          `;
+          li.querySelector(".mod-id").textContent = formatModId(mod.cleanId);
+          frag.appendChild(li);
+        });
+
+        $("modList").innerHTML = "";
+        $("modList").appendChild(frag);
+        $("modEmptyState").style.display = shown === 0 ? "block" : "none";
+
+        // Maps list
+        const mc = $("mapListContainer");
+        mc.innerHTML = "";
+        state.maps.forEach((mp, idx) => {
+          const isBase = mp.toLowerCase() === "muldraugh, ky";
+          const row = document.createElement("div");
+          row.className = "map-row";
+          row.innerHTML = `
+            <span>${idx + 1}. ${mp} ${isBase ? '<span class="badge badge-emerald">Base Map</span>' : ""}</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn btn-icon" data-mact="up" data-idx="${idx}">&#8593;</button>
+              <button type="button" class="btn btn-icon" data-mact="down" data-idx="${idx}">&#8595;</button>
+              <button type="button" class="btn btn-icon btn-red" data-mact="del" data-idx="${idx}">&times;</button>
+            </div>
+          `;
+          mc.appendChild(row);
+        });
+      }
+
+      /* =======================================================================
+         TAB 2: MEMORY, PLAYERS & JVM
+         ======================================================================= */
+      function computeRamStats() {
+        const total = state.mem.deviceRam;
+        const players = state.ini.MaxPlayers;
+        const activeMods = state.mem.manualModOverride
+          ? state.mem.plannedMods
+          : state.mods.filter((m) => m.enabled).length;
+
+        const osReserve = total <= 6 ? 2.3 : total <= 8 ? 2.6 : total <= 12 ? 3.0 : 3.4;
+        const nativeOverhead = 1.0; // Zomdroid + Box64 headless native overhead
+        const compMult = state.mem.complexity === "high" ? 1.25 : state.mem.complexity === "low" ? 0.85 : 1.0;
+
+        const idealXmx = Math.max(2.0, (1.8 + players * 0.25 + activeMods * 0.01) * compMult);
+        const xmx = state.mem.xmxGb;
+        const xms = Math.min(state.mem.xmsGb, xmx);
+        const used = osReserve + nativeOverhead + xmx;
+        const headroom = total - used;
+
+        let verdict = "safe", title = "Safe — Stable for 24/7 Headless Hosting", desc = "";
+        if (headroom < 0.7 || xmx < idealXmx - 1.5) {
+          verdict = "risk";
+          title = "High Crash Risk (Android LMKD / OOM)";
+          desc = headroom < 0.7
+            ? `Only ${Math.max(0, headroom).toFixed(1)} GB left for Android! Lower -Xmx to prevent Android from killing Zomdroid.`
+            : `Your ${activeMods} mods & ${players} players want ~${idealXmx.toFixed(1)} GB heap, well above your current ${xmx.toFixed(1)} GB.`;
+        } else if (headroom < 1.5 || xmx < idealXmx - 0.5) {
+          verdict = "tight";
+          title = "Tight — Close Background Apps";
+          desc = `Headroom is ${headroom.toFixed(1)} GB (ideal heap ~${idealXmx.toFixed(1)} GB). Disable unused client-only mods for extra stability.`;
+        } else {
+          desc = `Comfortable ${headroom.toFixed(1)} GB LMKD safety headroom for ${activeMods} mods and ${players} player(s) on ${total} GB RAM.`;
+        }
+
+        const xmsMb = Math.round(xms * 1024);
+        const xmxMb = Math.round(xmx * 1024);
+        const flags = [
+          `-Xms${xmsMb}m`,
+          `-Xmx${xmxMb}m`,
+          `-XX:+UseG1GC`,
+          `-XX:MaxGCPauseMillis=100`,
+          `-XX:+UseStringDeduplication`,
+          state.mem.netTweaks ? `-Dzomboid.znetlog=0 -Djava.awt.headless=true` : ""
+        ].filter(Boolean).join(" ");
+
+        return { total, osReserve, nativeOverhead, xmx, xms, headroom, idealXmx, activeMods, verdict, title, desc, flags };
+      }
+
+      function renderMemoryTab() {
+        const grid = $("memorySlidersGrid");
+        grid.innerHTML = "";
+        const activeFromTab1 = state.mods.filter((m) => m.enabled).length;
+
+        const controls = [
+          { type: "slider", min: 4, max: 32, step: 1, unit: " GB", label: "Total Device RAM", desc: "Physical RAM on your Android host device.", get: () => state.mem.deviceRam, set: (v) => { state.mem.deviceRam = v; } },
+          { type: "slider", min: 1, max: 32, step: 1, unit: " players", label: "Max Players", desc: "Synced directly with MaxPlayers in Server Config (.ini).", get: () => state.ini.MaxPlayers, set: (v) => { state.ini.MaxPlayers = v; } },
+          { type: "slider", min: 1.0, max: 24.0, step: 0.5, unit: " GB", label: "Target JVM Heap (-Xmx)", desc: "Maximum memory Zomdroid's Java server can use.", get: () => state.mem.xmxGb, set: (v) => { state.mem.xmxGb = v; if (state.mem.xmsGb > v) state.mem.xmsGb = v; } },
+          { type: "slider", min: 0.5, max: 24.0, step: 0.5, unit: " GB", label: "Initial JVM Heap (-Xms)", desc: "Starting memory allocated on boot (half or equal to -Xmx).", get: () => state.mem.xmsGb, set: (v) => { state.mem.xmsGb = Math.min(v, state.mem.xmxGb); } },
+          { type: "select", label: "Zombie Load / Map Complexity", desc: "Higher zombie counts & dense custom maps increase RAM demand.", opts: [["low","Low (Vanilla / Light)"],["medium","Medium (Standard Modded)"],["high","High (Heavy Maps / High Pop)"]], get: () => state.mem.complexity, set: (v) => { state.mem.complexity = v; } },
+          { type: "toggle", label: "Manual Mod Count Override", desc: `Currently synced to Tab 1 (${activeFromTab1} mods). Toggle ON to plan for a different count.`, get: () => state.mem.manualModOverride, set: (v) => { state.mem.manualModOverride = v; renderMemoryTab(); } },
+          ...(state.mem.manualModOverride ? [{ type: "slider", min: 0, max: 600, step: 10, unit: " mods", label: "Planned Active Mod Count", desc: "Estimate RAM needs for any modpack size.", get: () => state.mem.plannedMods, set: (v) => { state.mem.plannedMods = v; } }] : []),
+          { type: "toggle", label: "Headless & Network Memory Tweaks", desc: "Adds -Djava.awt.headless=true and reduces znet logging overhead.", get: () => state.mem.netTweaks, set: (v) => { state.mem.netTweaks = v; } }
+        ];
+
+        controls.forEach((c) => grid.appendChild(buildControlEl(c, c.get, c.set)));
+        updateRamVisuals();
+      }
+
+      function updateRamVisuals() {
+        const s = computeRamStats();
+        const pct = (v) => Math.max(0, Math.min(100, (v / s.total) * 100)).toFixed(1) + "%";
+
+        $("ramBar").innerHTML = `
+          <div class="ram-seg seg-os" style="width:${pct(s.osReserve)}" title="Android OS">${s.osReserve.toFixed(1)}G</div>
+          <div class="ram-seg seg-native" style="width:${pct(s.nativeOverhead)}" title="Zomdroid/Native">${s.nativeOverhead.toFixed(1)}G</div>
+          <div class="ram-seg seg-jvm" style="width:${pct(s.xmx)}" title="JVM Heap (-Xmx)">${s.xmx.toFixed(1)}G</div>
+          ${s.headroom >= 0
+            ? `<div class="ram-seg seg-free" style="width:${pct(s.headroom)}" title="Free Headroom">${s.headroom >= 0.8 ? s.headroom.toFixed(1) + "G" : ""}</div>`
+            : `<div class="ram-seg seg-over" style="width:100%">OVER</div>`}
+        `;
+
+        $("ramLegend").innerHTML = `
+          <span><span class="legend-dot seg-os"></span>Android OS (~${s.osReserve.toFixed(1)} GB)</span>
+          <span><span class="legend-dot seg-native"></span>Zomdroid / Native (~${s.nativeOverhead.toFixed(1)} GB)</span>
+          <span><span class="legend-dot seg-jvm"></span>JVM Heap (-Xmx ${s.xmx.toFixed(1)} GB)</span>
+          <span><span class="legend-dot seg-free"></span>Free Headroom (${Math.max(0, s.headroom).toFixed(1)} GB)</span>
+        `;
+
+        const box = $("ramVerdict");
+        box.className = "verdict " + s.verdict;
+        $("ramVerdictTitle").textContent = s.title;
+        $("ramVerdictDesc").textContent = s.desc;
+        $("jvmFlagsPre").textContent = s.flags;
+        $("tbRam").textContent = s.verdict.toUpperCase();
+      }
+
+      /* =======================================================================
+         TAB 3: SERVER CONFIG (.ini)
+         ======================================================================= */
+      function renderIniTab() {
+        const container = $("iniSectionsContainer");
+        container.innerHTML = "";
+
+        INI_SCHEMA.forEach((sec) => {
+          const title = document.createElement("div");
+          title.className = "setting-label";
+          title.style.cssText = "color:var(--cyan); text-transform:uppercase; letter-spacing:0.05em; font-size:0.78rem; margin-top:4px;";
+          title.textContent = sec.title;
+          container.appendChild(title);
+
+          const grid = document.createElement("div");
+          grid.className = "grid-2";
+          sec.fields.forEach((f) => {
+            grid.appendChild(buildControlEl(f, () => state.ini[f.k], (v) => { state.ini[f.k] = v; }));
+          });
+          container.appendChild(grid);
+        });
+
+        // Mod/Map Link Preview
+        const linkBox = document.createElement("div");
+        linkBox.className = "setting-box";
+        const modsStr = state.mods.filter((m) => m.enabled).map((m) => formatModId(m.cleanId)).join(";");
+        const mapStr = state.maps.join(";");
+        linkBox.innerHTML = `
+          <div class="setting-label" style="color:var(--emerald);">Auto-Linked Mod &amp; Map Lines (from Tab 1)</div>
+          <div class="setting-desc">Automatically injected into your exported <code>.ini</code> file.</div>
+          <pre class="code-pre" style="max-height:110px;">Mods=${modsStr}\nMap=${mapStr}\nWorkshopItems=</pre>
+        `;
+        container.appendChild(linkBox);
+
+        // Preserved Custom .ini Keys
+        const extraKeys = Object.keys(state.preservedIni);
+        const det = document.createElement("details");
+        det.className = "collapsible";
+        det.innerHTML = `<summary>Preserved Custom .ini Keys (${extraKeys.length})</summary>`;
+        const pre = document.createElement("pre");
+        pre.className = "code-pre";
+        pre.style.marginTop = "8px";
+        pre.textContent = extraKeys.length
+          ? extraKeys.map((k) => `${k}=${state.preservedIni[k]}`).join("\n")
+          : "# No extra custom keys imported yet. Any unknown keys from an imported .ini will be preserved here.";
+        det.appendChild(pre);
+        container.appendChild(det);
+      }
+
+      function parseIniText(raw) {
+        const known = new Set(["Mods", "Map", "WorkshopItems", "SpawnPoint"]);
+        INI_SCHEMA.forEach((s) => s.fields.forEach((f) => known.add(f.k)));
+        state.preservedIni = {};
+
+        (raw || "").split(/\r?\n/).forEach((line) => {
+          const m = line.match(/^\s*([^#=\s]+)\s*=\s*(.*)$/);
+          if (!m) return;
+          const [, k, v] = m;
+          if (k === "SpawnPoint" && v && v !== "0,0,0") {
+            const parts = v.split(",").map((n) => parseInt(n.trim(), 10) || 0);
+            if (parts.length === 3) {
+              state.fixedSpawn = { enabled: true, x: parts[0], y: parts[1], z: parts[2] };
+            }
+          } else if (k in state.ini) {
+            if (typeof state.ini[k] === "boolean") state.ini[k] = v.toLowerCase() === "true";
+            else if (typeof state.ini[k] === "number") state.ini[k] = Number(v) || 0;
+            else state.ini[k] = v;
+          } else if (!known.has(k)) {
+            state.preservedIni[k] = v;
+          }
+        });
+
+        renderIniTab();
+        renderSpawnsTab();
+        refreshCrossTab();
+        showToast("Imported .ini settings & preserved custom keys!");
+      }
+
+      /* =======================================================================
+         TAB 4: SANDBOX OPTIONS (_SandboxVars.lua)
+         ======================================================================= */
+      function renderSandboxTab() {
+        const container = $("sandboxSectionsContainer");
+        container.innerHTML = "";
+
+        SANDBOX_SCHEMA.forEach((sec) => {
+          if (state.sandboxCat !== "all" && state.sandboxCat !== sec.cat) return;
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `<div class="card-header"><h2 class="card-title">${sec.title}</h2></div>`;
+          const body = document.createElement("div");
+          body.className = "card-body";
+          const grid = document.createElement("div");
+          grid.className = "grid-2";
+
+          sec.fields.forEach((f) => {
+            const get = () => f.sub ? state.sandbox[f.sub][f.k] : state.sandbox[f.k];
+            const set = (v) => { if (f.sub) state.sandbox[f.sub][f.k] = v; else state.sandbox[f.k] = v; };
+            grid.appendChild(buildControlEl(f, get, set));
+          });
+
+          body.appendChild(grid);
+          card.appendChild(body);
+          container.appendChild(card);
+        });
+
+        $("preservedSandboxText").value = state.preservedSandbox;
+      }
+
+      function applySandboxPreset(name) {
+        const sb = state.sandbox;
+        if (name === "apocalypse") {
+          sb.DayLength = 3; sb.MultiHitZombies = false; sb.XpMultiplier = 1.0; sb.StarterKit = false;
+          sb.ZombieConfig.PopulationMultiplier = 1.0; sb.ZombieConfig.RespawnHours = 72; sb.ZombieLore.Speed = 2; sb.ZombieLore.Transmission = 1;
+        } else if (name === "survivor") {
+          sb.DayLength = 3; sb.MultiHitZombies = true; sb.XpMultiplier = 1.0; sb.StarterKit = false;
+          sb.ZombieConfig.PopulationMultiplier = 1.0; sb.ZombieConfig.RespawnHours = 72; sb.ZombieLore.Speed = 2; sb.ZombieLore.Transmission = 1;
+        } else if (name === "builder") {
+          sb.DayLength = 3; sb.MultiHitZombies = true; sb.XpMultiplier = 1.5; sb.StarterKit = true;
+          sb.ZombieConfig.PopulationMultiplier = 0.4; sb.ZombieConfig.RespawnHours = 0; sb.ZombieLore.Speed = 3; sb.ZombieLore.Strength = 3;
+        } else if (name === "coop") {
+          sb.DayLength = 4; sb.MultiHitZombies = true; sb.XpMultiplier = 1.5; sb.StarterKit = true;
+          sb.ZombieConfig.PopulationMultiplier = 1.0; sb.ZombieConfig.RespawnHours = 0; sb.ZombieLore.Speed = 2; sb.ZombieLore.Transmission = 2;
+        } else if (name === "hardcore") {
+          sb.DayLength = 3; sb.MultiHitZombies = false; sb.XpMultiplier = 0.8; sb.StarterKit = false;
+          sb.ZombieConfig.PopulationMultiplier = 2.0; sb.ZombieConfig.RespawnHours = 24; sb.ZombieLore.Speed = 1; sb.ZombieLore.Transmission = 1;
+        }
+        renderSandboxTab();
+        refreshCrossTab();
+        showToast(`Applied ${name.toUpperCase()} sandbox preset.`);
+      }
+
+      function parseSandboxLua(raw) {
+        const txt = raw || "";
+        const grab = (key) => {
+          const m = txt.match(new RegExp(`\\b${key}\\s*=\\s*([^,\\r\\n{}]+)`));
+          return m ? m[1].trim() : null;
+        };
+
+        SANDBOX_SCHEMA.forEach((sec) => {
+          sec.fields.forEach((f) => {
+            const v = grab(f.k);
+            if (v === null) return;
+            const parsed = f.type === "toggle" ? v === "true" : Number(v);
+            if (f.type !== "toggle" && isNaN(parsed)) return;
+            if (f.sub) state.sandbox[f.sub][f.k] = parsed;
+            else state.sandbox[f.k] = parsed;
+          });
+        });
+
+        // B42 MultiplierConfig.Global fallback
+        const gXp = grab("Global");
+        if (gXp && !isNaN(Number(gXp))) state.sandbox.XpMultiplier = Number(gXp);
+
+        // Preserve any unknown top-level mod sub-tables (e.g., RVInterior = { ... },)
+        const knownTables = new Set(["SandboxVars", "ZombieLore", "ZombieConfig", "MultiplierConfig", "Map", "Basement", "MapZone"]);
+        const preserved = [];
+        const tblRe = /^\s*([A-Za-z0-9_]+)\s*=\s*\{([\s\S]*?)\},?/gm;
+        let tm;
+        while ((tm = tblRe.exec(txt)) !== null) {
+          if (!knownTables.has(tm[1])) {
+            preserved.push(`    ${tm[1]} = {${tm[2]}},`);
+          }
+        }
+        state.preservedSandbox = preserved.join("\n");
+
+        renderSandboxTab();
+        refreshCrossTab();
+        showToast(`Imported _SandboxVars.lua (${preserved.length} modded table(s) preserved).`);
+      }
+
+      /* =======================================================================
+         TAB 5: SPAWN REGIONS (_spawnregions.lua)
+         ======================================================================= */
+      function renderSpawnsTab() {
+        const vg = $("vanillaSpawnsGrid");
+        vg.innerHTML = "";
+        state.vanillaSpawns.forEach((sp, idx) => {
+          const el = document.createElement("label");
+          el.className = "setting-box toggle-box";
+          el.innerHTML = `
+            <div>
+              <div class="setting-label">${sp.name}</div>
+              <div class="setting-desc">${sp.b42 ? "Build 42 Region" : "Classic Kentucky Town"}</div>
+            </div>
+            <span class="switch"><input type="checkbox" ${sp.enabled ? "checked" : ""} data-v="${idx}" /><span class="slider-track"></span></span>
+          `;
+          el.querySelector("input").addEventListener("change", (e) => {
+            state.vanillaSpawns[idx].enabled = e.target.checked;
+            refreshCrossTab();
+          });
+          vg.appendChild(el);
+        });
+
+        const cg = $("customSpawnsGrid");
+        cg.innerHTML = "";
+        if (state.customSpawns.length === 0) {
+          cg.innerHTML = `<div class="setting-desc" style="grid-column:1/-1;">No custom spawn regions added yet. Click <strong>Sync Custom Maps from Tab 1</strong> or add one below.</div>`;
+        } else {
+          state.customSpawns.forEach((sp, idx) => {
+            const box = document.createElement("div");
+            box.className = "setting-box";
+            box.innerHTML = `
+              <div class="setting-top">
+                <div>
+                  <div class="setting-label">${sp.name}</div>
+                  <div class="setting-desc mono">${sp.file}</div>
+                </div>
+                <button type="button" class="btn btn-icon btn-red" title="Remove">&times;</button>
+              </div>
+              <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <span class="setting-desc">Enabled</span>
+                <span class="switch" style="transform:scale(0.85);"><input type="checkbox" ${sp.enabled ? "checked" : ""} /><span class="slider-track"></span></span>
+              </label>
+            `;
+            box.querySelector("button").addEventListener("click", () => {
+              state.customSpawns.splice(idx, 1);
+              renderSpawnsTab();
+              refreshCrossTab();
+            });
+            box.querySelector("input").addEventListener("change", (e) => {
+              state.customSpawns[idx].enabled = e.target.checked;
+              refreshCrossTab();
+            });
+            cg.appendChild(box);
+          });
+        }
+
+        $("optFixedSpawn").checked = state.fixedSpawn.enabled;
+        $("spawnX").value = state.fixedSpawn.x;
+        $("spawnY").value = state.fixedSpawn.y;
+        $("spawnZ").value = state.fixedSpawn.z;
+        $("fixedSpawnCoords").style.opacity = state.fixedSpawn.enabled ? "1" : "0.45";
+      }
+
+      function parseSpawnsLua(raw) {
+        const re = /\{\s*name\s*=\s*"([^"]+)"\s*,\s*file\s*=\s*"([^"]+)"\s*\}/g;
+        const found = [];
+        let m;
+        while ((m = re.exec(raw || "")) !== null) {
+          found.push({ name: m[1], file: m[2] });
+        }
+        if (found.length === 0) {
+          showToast("No valid spawn regions found.", true);
+          return;
+        }
+        state.vanillaSpawns.forEach((v) => { v.enabled = false; });
+        state.customSpawns = [];
+        found.forEach((f) => {
+          const van = state.vanillaSpawns.find((v) => v.name.toLowerCase() === f.name.toLowerCase());
+          if (van) van.enabled = true;
+          else state.customSpawns.push({ name: f.name, file: f.file, enabled: true });
+        });
+        renderSpawnsTab();
+        refreshCrossTab();
+        showToast(`Imported ${found.length} spawn region(s).`);
+      }
+
+      /* =======================================================================
+         FILE GENERATORS (.ini, _SandboxVars.lua, _spawnregions.lua)
+         ======================================================================= */
+      function generateIni() {
+        const modsLine = state.mods.filter((m) => m.enabled).map((m) => formatModId(m.cleanId)).join(";");
+        const mapLine = state.maps.join(";");
+        const sp = state.fixedSpawn.enabled ? `${state.fixedSpawn.x},${state.fixedSpawn.y},${state.fixedSpawn.z}` : "0,0,0";
+
+        const lines = [
+          `# Generated by Zomdroid Server Forge (Project Zomboid Build ${state.build})`,
+          ...Object.entries(state.ini).map(([k, v]) => `${k}=${v}`),
+          `SpawnPoint=${sp}`,
+          `Mods=${modsLine}`,
+          `Map=${mapLine}`,
+          `WorkshopItems=`
+        ];
+
+        const extra = Object.entries(state.preservedIni);
+        if (extra.length) {
+          lines.push("", "# Preserved Custom .ini Keys");
+          extra.forEach(([k, v]) => lines.push(`${k}=${v}`));
+        }
+        return lines.join("\n") + "\n";
+      }
+
+      function generateSandboxLua() {
+        const s = state.sandbox;
+        const xpBlock = state.build === "42"
+          ? `    MultiplierConfig = {\n        Global = ${s.XpMultiplier},\n        GlobalToggle = true,\n    },`
+          : `    XpMultiplier = ${s.XpMultiplier},`;
+
+        const preservedBlock = state.preservedSandbox.trim()
+          ? `\n    -- Preserved Modded Sandbox Vars\n${state.preservedSandbox.trim()}\n`
+          : "";
+
+        return `SandboxVars = {
+    VERSION = ${state.build === "42" ? 6 : 5},
+    -- Time & World
+    DayLength = ${s.DayLength},
+    StartMonth = ${s.StartMonth},
+    StartDay = ${s.StartDay},
+    StartTime = ${s.StartTime},
+    WaterShutModifier = ${s.WaterShutModifier},
+    ElecShutModifier = ${s.ElecShutModifier},
+    GeneratorFuelConsumption = ${s.GeneratorFuelConsumption},
+    GeneratorSpawning = ${s.GeneratorSpawning},
+
+    -- Character & Progression
+${xpBlock}
+    XpMultiplierAffectsPassive = ${s.XpMultiplierAffectsPassive},
+    StarterKit = ${s.StarterKit},
+    CharacterFreePoints = ${s.CharacterFreePoints},
+    StatsDecrease = ${s.StatsDecrease},
+    Nutrition = ${s.Nutrition},
+    InjurySeverity = ${s.InjurySeverity},
+    BoneFracture = ${s.BoneFracture},
+    EnablePoisoning = ${s.EnablePoisoning},
+    MinutesPerPage = ${s.MinutesPerPage},
+    MultiHitZombies = ${s.MultiHitZombies},
+
+    -- Loot & Survival
+    FoodLoot = ${s.FoodLoot},
+    CannedFoodLoot = ${s.CannedFoodLoot},
+    LiteratureLoot = ${s.LiteratureLoot},
+    SurvivalGearsLoot = ${s.SurvivalGearsLoot},
+    MedicalLoot = ${s.MedicalLoot},
+    WeaponLoot = ${s.WeaponLoot},
+    RangedWeaponLoot = ${s.RangedWeaponLoot},
+    AmmoLoot = ${s.AmmoLoot},
+    MechanicsLoot = ${s.MechanicsLoot},
+    OtherLoot = ${s.OtherLoot},
+    DarknessDuringNight = ${s.DarknessDuringNight},
+    Helicopter = ${s.Helicopter},
+    MetaEvent = ${s.MetaEvent},
+    SleepingEvent = ${s.SleepingEvent},
+
+    -- Vehicles & Nature
+    EnableVehicles = ${s.EnableVehicles},
+    CarSpawnRate = ${s.CarSpawnRate},
+    InitialGas = ${s.InitialGas},
+    CarGasConsumption = ${s.CarGasConsumption},
+    LockedCar = ${s.LockedCar},
+    CarGeneralCondition = ${s.CarGeneralCondition},
+    CarDamageOnImpact = ${s.CarDamageOnImpact},
+    DamageToPlayerFromHitByACar = ${s.DamageToPlayerFromHitByACar},
+    TrafficJam = ${s.TrafficJam},
+    Farming = ${s.Farming},
+    NatureAbundance = ${s.NatureAbundance},
+    Temperature = ${s.Temperature},
+    Rain = ${s.Rain},
+    ErosionSpeed = ${s.ErosionSpeed},
+
+    ZombieLore = {
+        Speed = ${s.ZombieLore.Speed},
+        Strength = ${s.ZombieLore.Strength},
+        Toughness = ${s.ZombieLore.Toughness},
+        Transmission = ${s.ZombieLore.Transmission},
+        Cognition = ${s.ZombieLore.Cognition},
+        Memory = ${s.ZombieLore.Memory},
+        Sight = ${s.ZombieLore.Sight},
+        Hearing = ${s.ZombieLore.Hearing},
+    },
+
+    ZombieConfig = {
+        PopulationMultiplier = ${s.ZombieConfig.PopulationMultiplier},
+        PopulationStartMultiplier = ${s.ZombieConfig.PopulationStartMultiplier},
+        PopulationPeakMultiplier = ${s.ZombieConfig.PopulationPeakMultiplier},
+        PopulationPeakDay = ${s.ZombieConfig.PopulationPeakDay},
+        RespawnHours = ${s.ZombieConfig.RespawnHours}.0,
+        RespawnUnseenHours = ${s.ZombieConfig.RespawnUnseenHours}.0,
+        RespawnMultiplier = ${s.ZombieConfig.RespawnMultiplier},
+    },${preservedBlock}
+}
+`;
+      }
+
+      function generateSpawnsLua() {
+        const list = [];
+        state.vanillaSpawns.forEach((s) => { if (s.enabled) list.push(`        { name = "${s.name}", file = "${s.file}" },`); });
+        state.customSpawns.forEach((s) => { if (s.enabled) list.push(`        { name = "${s.name}", file = "${s.file}" },`); });
+        return `function SpawnRegions()\n    return {\n${list.join("\n")}\n    }\nend\n`;
+      }
+
+      /* =======================================================================
+         TAB 6: REVIEW & EXPORT
+         ======================================================================= */
+      function renderExportTab() {
+        const sn = state.serverName;
+        const activeMods = state.mods.filter((m) => m.enabled).length;
+        $("exMods").textContent = activeMods;
+        $("exMaps").textContent = state.maps.length;
+        $("exXmx").textContent = state.mem.xmxGb.toFixed(1) + " GB";
+        $("exBuild").textContent = "Build " + state.build;
+
+        $("refIni").textContent = `${sn}.ini`;
+        $("refSandbox").textContent = `${sn}_SandboxVars.lua`;
+        $("refSpawns").textContent = `${sn}_spawnregions.lua`;
+
+        $("prevIniTitle").textContent = `${sn}.ini`;
+        $("prevSandboxTitle").textContent = `${sn}_SandboxVars.lua`;
+        $("prevSpawnsTitle").textContent = `${sn}_spawnregions.lua`;
+
+        $("prevIniCode").textContent = generateIni();
+        $("prevSandboxCode").textContent = generateSandboxLua();
+        $("prevSpawnsCode").textContent = generateSpawnsLua();
+      }
+
+      function refreshCrossTab() {
+        updateRamVisuals();
+        if ($("page-export").classList.contains("active")) renderExportTab();
+      }
+
+      /* =======================================================================
+         EVENT WIRING
+         ======================================================================= */
+      // Top Header & Tabs
+      $("mainTabBar").addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (btn) switchTab(btn.dataset.tab);
+      });
+      $("btnQuickExport").addEventListener("click", () => switchTab("export"));
+
+      $("serverNameInput").addEventListener("input", (e) => {
+        state.serverName = e.target.value.trim().replace(/[^a-zA-Z0-9_-]/g, "") || "servertest";
+        refreshCrossTab();
+      });
+
+      $("buildSwitch").addEventListener("click", (e) => {
+        const btn = e.target.closest(".build-btn");
+        if (!btn) return;
+        state.build = btn.dataset.build;
+        state.keepBackslash = state.build === "42";
+        $("buildSwitch").querySelectorAll(".build-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderModsTab();
+        refreshCrossTab();
+        showToast(`Switched to Build ${state.build}.`);
+      });
+
+      // Demo Config
+      $("btnLoadDemo").addEventListener("click", () => {
+        parseModsText(`VERSION = 1,\nmods {\n\tmod = \\ModOptions,\n\tmod = \\tsarslib,\n\tmod = \\BetterFPS,\n\tmod = \\CommonSense,\n\tmod = \\CleanUI,\n\tmod = \\AuthenticZBackpacks+,\n\tmod = \\RavenCreek,\n\tmod = \\CommonSense,\n\tmod = \\ShaderTweaksBloom,\n\tmod = \\KI5trailers,\n\tmod = \\WeaponConditionIndicatorHUD,\n}\nmaps {\n\tmap = RavenCreek,\n\tmap = Muldraugh, KY,\n}`);
+        applySandboxPreset("coop");
+        showToast("Loaded Demo Build 42 Config!");
+      });
+
+      // Paste Modal
+      function openPasteModal(target, title) {
+        activePasteTarget = target;
+        $("pasteModalTitle").textContent = title;
+        $("pasteModalTextarea").value = "";
+        $("pasteModal").classList.add("open");
+        $("pasteModalTextarea").focus();
+      }
+      function closePasteModal() { $("pasteModal").classList.remove("open"); activePasteTarget = null; }
+      $("btnClosePaste").addEventListener("click", closePasteModal);
+      $("btnCancelPaste").addEventListener("click", closePasteModal);
+      $("btnApplyPaste").addEventListener("click", () => {
+        const val = $("pasteModalTextarea").value;
+        if (activePasteTarget === "mods") parseModsText(val);
+        else if (activePasteTarget === "ini") parseIniText(val);
+        else if (activePasteTarget === "sandbox") parseSandboxLua(val);
+        else if (activePasteTarget === "spawns") parseSpawnsLua(val);
+        closePasteModal();
+      });
+
+      // Tab 1 Events
+      $("btnPasteMods").addEventListener("click", () => openPasteModal("mods", "Paste mods.txt / default.txt"));
+      $("btnPickModsFile").addEventListener("click", () => $("modsFileInput").click());
+      $("modsDropzone").addEventListener("click", () => $("modsFileInput").click());
+      $("modsFileInput").addEventListener("change", (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = (ev) => parseModsText(ev.target.result); r.readAsText(f);
+        e.target.value = "";
+      });
+      $("modsDropzone").addEventListener("dragover", (e) => { e.preventDefault(); $("modsDropzone").classList.add("drag-over"); });
+      $("modsDropzone").addEventListener("dragleave", () => $("modsDropzone").classList.remove("drag-over"));
+      $("modsDropzone").addEventListener("drop", (e) => {
+        e.preventDefault(); $("modsDropzone").classList.remove("drag-over");
+        const f = e.dataTransfer.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = (ev) => parseModsText(ev.target.result); r.readAsText(f);
+      });
+
+      $("modSearch").addEventListener("input", (e) => { state.modSearch = e.target.value; renderModsTab(); });
+      $("modFilterPills").addEventListener("click", (e) => {
+        const p = e.target.closest(".pill"); if (!p) return;
+        state.modFilter = p.dataset.filter;
+        $("modFilterPills").querySelectorAll(".pill").forEach((b) => b.classList.toggle("active", b === p));
+        renderModsTab();
+      });
+      $("optKeepBackslash").addEventListener("change", (e) => { state.keepBackslash = e.target.checked; renderModsTab(); refreshCrossTab(); });
+      $("btnAddMod").addEventListener("click", () => {
+        const id = cleanModId($("addModInput").value); if (!id) return;
+        state.mods.push({ uid: nextUid(), cleanId: id, enabled: true });
+        $("addModInput").value = "";
+        renderModsTab(); refreshCrossTab();
+      });
+      $("btnDisableClient").addEventListener("click", () => {
+        let c = 0; state.mods.forEach((m) => { if (m.enabled && isClientOnly(m.cleanId)) { m.enabled = false; c++; } });
+        renderModsTab(); refreshCrossTab(); showToast(`Disabled ${c} flagged client-only mod(s).`);
+      });
+      $("btnRemoveDups").addEventListener("click", () => {
+        const seen = new Set(); const before = state.mods.length;
+        state.mods = state.mods.filter((m) => { const k = m.cleanId.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+        renderModsTab(); refreshCrossTab(); showToast(`Removed ${before - state.mods.length} duplicate(s).`);
+      });
+      $("btnEnableAllMods").addEventListener("click", () => { state.mods.forEach((m) => m.enabled = true); renderModsTab(); refreshCrossTab(); });
+      $("btnDisableAllMods").addEventListener("click", () => { state.mods.forEach((m) => m.enabled = false); renderModsTab(); refreshCrossTab(); });
+
+      $("modList").addEventListener("change", (e) => {
+        if (!e.target.classList.contains("mod-chk")) return;
+        const uid = e.target.closest(".mod-item").dataset.uid;
+        const m = state.mods.find((x) => x.uid === uid);
+        if (m) { m.enabled = e.target.checked; renderModsTab(); refreshCrossTab(); }
+      });
+      $("modList").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-act]"); if (!btn) return;
+        const uid = btn.closest(".mod-item").dataset.uid;
+        const idx = state.mods.findIndex((x) => x.uid === uid); if (idx === -1) return;
+        const act = btn.dataset.act;
+        if (act === "up" && idx > 0) [state.mods[idx - 1], state.mods[idx]] = [state.mods[idx], state.mods[idx - 1]];
+        else if (act === "down" && idx < state.mods.length - 1) [state.mods[idx + 1], state.mods[idx]] = [state.mods[idx], state.mods[idx + 1]];
+        else if (act === "top" && idx > 0) state.mods.unshift(state.mods.splice(idx, 1)[0]);
+        else if (act === "bottom" && idx < state.mods.length - 1) state.mods.push(state.mods.splice(idx, 1)[0]);
+        else if (act === "del") state.mods.splice(idx, 1);
+        renderModsTab(); refreshCrossTab();
+      });
+      $("modList").addEventListener("dragstart", (e) => { const li = e.target.closest(".mod-item"); if (li) { draggedUid = li.dataset.uid; li.classList.add("dragging"); } });
+      $("modList").addEventListener("dragover", (e) => { e.preventDefault(); const li = e.target.closest(".mod-item"); if (li && li.dataset.uid !== draggedUid) { document.querySelectorAll(".drag-target").forEach((n) => n.classList.remove("drag-target")); li.classList.add("drag-target"); } });
+      $("modList").addEventListener("drop", (e) => {
+        e.preventDefault(); const li = e.target.closest(".mod-item"); document.querySelectorAll(".drag-target").forEach((n) => n.classList.remove("drag-target"));
+        if (!li || !draggedUid || li.dataset.uid === draggedUid) return;
+        const f = state.mods.findIndex((x) => x.uid === draggedUid), t = state.mods.findIndex((x) => x.uid === li.dataset.uid);
+        if (f !== -1 && t !== -1) { state.mods.splice(t, 0, state.mods.splice(f, 1)[0]); renderModsTab(); refreshCrossTab(); }
+      });
+      $("modList").addEventListener("dragend", () => { draggedUid = null; document.querySelectorAll(".dragging,.drag-target").forEach((n) => n.classList.remove("dragging", "drag-target")); });
+
+      $("btnAddMap").addEventListener("click", () => {
+        const mp = $("addMapInput").value.trim(); if (!mp || state.maps.includes(mp)) return;
+        state.maps.unshift(mp); $("addMapInput").value = ""; renderModsTab(); refreshCrossTab();
+      });
+      $("btnPinMuldraugh").addEventListener("click", () => {
+        state.maps = state.maps.filter((m) => m.toLowerCase() !== "muldraugh, ky");
+        state.maps.push("Muldraugh, KY");
+        renderModsTab(); refreshCrossTab(); showToast("Pinned Muldraugh, KY to the bottom of Map load order.");
+      });
+      $("mapListContainer").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-mact]"); if (!btn) return;
+        const i = Number(btn.dataset.idx), a = btn.dataset.mact;
+        if (a === "up" && i > 0) [state.maps[i - 1], state.maps[i]] = [state.maps[i], state.maps[i - 1]];
+        if (a === "down" && i < state.maps.length - 1) [state.maps[i + 1], state.maps[i]] = [state.maps[i], state.maps[i + 1]];
+        if (a === "del") state.maps.splice(i, 1);
+        renderModsTab(); refreshCrossTab();
+      });
+
+      // Tab 2 Events
+      $("ramPresets").addEventListener("click", (e) => {
+        const btn = e.target.closest(".preset-btn"); if (!btn) return;
+        $("ramPresets").querySelectorAll(".preset-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        if (btn.dataset.ram !== "custom") {
+          state.mem.deviceRam = Number(btn.dataset.ram);
+          $("btnAutoRecommendRam").click();
+        }
+      });
+      $("btnAutoRecommendRam").addEventListener("click", () => {
+        const s = computeRamStats();
+        const maxSafe = Math.max(1.5, s.total - s.osReserve - s.nativeOverhead - (s.total >= 12 ? 1.5 : 1.0));
+        const rec = Math.round(Math.min(s.idealXmx, maxSafe) * 2) / 2;
+        state.mem.xmxGb = Math.max(1.5, rec);
+        state.mem.xmsGb = Math.max(1.0, Math.round((state.mem.xmxGb * 0.5) * 2) / 2);
+        renderMemoryTab();
+        showToast(`Auto-recommended -Xmx ${state.mem.xmxGb.toFixed(1)} GB for ${s.total} GB RAM.`);
+      });
+      $("btnCopyJvm").addEventListener("click", () => copyText(computeRamStats().flags, "JVM Flags"));
+
+      // Tab 3 Events
+      $("btnPasteIni").addEventListener("click", () => openPasteModal("ini", "Paste servertest.ini"));
+      $("btnImportIni").addEventListener("click", () => $("iniFileInput").click());
+      $("iniFileInput").addEventListener("change", (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = (ev) => parseIniText(ev.target.result); r.readAsText(f); e.target.value = "";
+      });
+
+      // Tab 4 Events
+      $("btnPasteSandbox").addEventListener("click", () => openPasteModal("sandbox", "Paste _SandboxVars.lua"));
+      $("btnImportSandbox").addEventListener("click", () => $("sandboxFileInput").click());
+      $("sandboxFileInput").addEventListener("change", (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = (ev) => parseSandboxLua(ev.target.result); r.readAsText(f); e.target.value = "";
+      });
+      $("sandboxPresets").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-preset]"); if (btn) applySandboxPreset(btn.dataset.preset);
+      });
+      $("sandboxCatPills").addEventListener("click", (e) => {
+        const p = e.target.closest(".pill"); if (!p) return;
+        state.sandboxCat = p.dataset.cat;
+        $("sandboxCatPills").querySelectorAll(".pill").forEach((b) => b.classList.toggle("active", b === p));
+        renderSandboxTab();
+      });
+      $("preservedSandboxText").addEventListener("input", (e) => { state.preservedSandbox = e.target.value; refreshCrossTab(); });
+
+      // Tab 5 Events
+      $("btnPasteSpawns").addEventListener("click", () => openPasteModal("spawns", "Paste _spawnregions.lua"));
+      $("btnImportSpawns").addEventListener("click", () => $("spawnsFileInput").click());
+      $("spawnsFileInput").addEventListener("change", (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = (ev) => parseSpawnsLua(ev.target.result); r.readAsText(f); e.target.value = "";
+      });
+      $("btnSyncCustomMaps").addEventListener("click", () => {
+        let added = 0;
+        state.maps.forEach((mp) => {
+          if (mp.toLowerCase() === "muldraugh, ky") return;
+          if (!state.customSpawns.some((s) => s.name.toLowerCase() === mp.toLowerCase())) {
+            state.customSpawns.push({ name: mp, file: `media/maps/${mp}/spawnpoints.lua`, enabled: true });
+            added++;
+          }
+        });
+        renderSpawnsTab(); refreshCrossTab();
+        showToast(added ? `Synced ${added} custom map spawn(s) from Tab 1.` : "All custom maps are already synced.");
+      });
+      $("btnAddCustomSpawn").addEventListener("click", () => {
+        const name = $("newSpawnName").value.trim(), file = $("newSpawnPath").value.trim();
+        if (!name || !file) return;
+        state.customSpawns.push({ name, file, enabled: true });
+        $("newSpawnName").value = ""; $("newSpawnPath").value = "";
+        renderSpawnsTab(); refreshCrossTab();
+      });
+      $("optFixedSpawn").addEventListener("change", (e) => { state.fixedSpawn.enabled = e.target.checked; renderSpawnsTab(); refreshCrossTab(); });
+      ["spawnX", "spawnY", "spawnZ"].forEach((id, i) => {
+        $(id).addEventListener("input", (e) => {
+          const k = ["x", "y", "z"][i];
+          state.fixedSpawn[k] = Number(e.target.value) || 0;
+          refreshCrossTab();
+        });
+      });
+
+      // Tab 6 Events (Copy, Download, Project JSON Snapshot)
+      document.querySelectorAll("[data-copy-file]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.copyFile;
+          if (t === "ini") copyText(generateIni(), `${state.serverName}.ini`);
+          if (t === "sandbox") copyText(generateSandboxLua(), `${state.serverName}_SandboxVars.lua`);
+          if (t === "spawns") copyText(generateSpawnsLua(), `${state.serverName}_spawnregions.lua`);
+        });
+      });
+      document.querySelectorAll("[data-dl-file]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.dlFile;
+          if (t === "ini") downloadFile(`${state.serverName}.ini`, generateIni());
+          if (t === "sandbox") downloadFile(`${state.serverName}_SandboxVars.lua`, generateSandboxLua());
+          if (t === "spawns") downloadFile(`${state.serverName}_spawnregions.lua`, generateSpawnsLua());
+          showToast("Download started!");
+        });
+      });
+      $("btnDownloadAll3").addEventListener("click", () => {
+        const files = [
+          [`${state.serverName}.ini`, generateIni()],
+          [`${state.serverName}_SandboxVars.lua`, generateSandboxLua()],
+          [`${state.serverName}_spawnregions.lua`, generateSpawnsLua()]
+        ];
+        files.forEach(([n, c], i) => setTimeout(() => downloadFile(n, c), i * 250));
+        showToast("Downloading all 3 Zomdroid server config files...");
+      });
+
+      $("btnSaveJson").addEventListener("click", () => {
+        downloadFile(`${state.serverName}_zomdroid_forge.json`, JSON.stringify(state, null, 2));
+        showToast("Saved project snapshot (.json).");
+      });
+      $("btnLoadJson").addEventListener("click", () => $("jsonFileInput").click());
+      $("jsonFileInput").addEventListener("change", (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            state = Object.assign(createDefaultState(), parsed);
+            $("serverNameInput").value = state.serverName;
+            $("buildSwitch").querySelectorAll(".build-btn").forEach((b) => b.classList.toggle("active", b.dataset.build === state.build));
+            renderModsTab(); renderMemoryTab(); renderIniTab(); renderSandboxTab(); renderSpawnsTab(); renderExportTab();
+            showToast("Loaded project snapshot!");
+          } catch (err) { showToast("Invalid JSON snapshot.", true); }
+        };
+        r.readAsText(f);
+        e.target.value = "";
+      });
+
+      /* =======================================================================
+         INITIALIZE ALL TABS
+         ======================================================================= */
+      renderModsTab();
+      renderMemoryTab();
+      renderIniTab();
+      renderSandboxTab();
+      renderSpawnsTab();
+      renderExportTab();
+    })();
+  </script>
+</body>
+</html>
